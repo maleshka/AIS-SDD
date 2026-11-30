@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #eef1f5; --card: #fff; --ink: #1b2a3d; --muted: #6b7686; --line: #dde2e9;
-    --brand: #1f3b5c; --accent: #3d8a7a;
+    --brand: #1f3b5c; --accent: #3d8a7a; --accent-soft: #e3f0ed;
     --podany: #6b7686; --v_posudzovani: #d39a2c; --schvaleny: #2f8f5b; --zamietnuty: #c0453a;
     --ok: #2f8f5b; --warn: #d39a2c; --no: #c0453a; --grey: #6b7686;
   }
@@ -17,71 +17,101 @@
   header h1 { font-size: 18px; margin: 0; }
   header span { opacity: .75; font-size: 13px; }
   main { display: flex; justify-content: center; padding: 24px 16px; }
+  svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex: none; }
 
   .phone { width: 100%; max-width: 400px; background: #111; border-radius: 40px; padding: 12px; box-shadow: 0 14px 34px rgba(0,0,0,.25); align-self: start; }
   .screen { background: var(--bg); border-radius: 30px; overflow: hidden; height: 800px; display: flex; flex-direction: column; }
   .statusbar { background: var(--accent); color: #fff; font-size: 12px; display: flex; justify-content: space-between; padding: 10px 22px 0; }
-  .appbar { background: var(--accent); color: #fff; padding: 10px 18px 14px; }
+  .appbar { background: var(--accent); color: #fff; padding: 10px 18px 14px; min-height: 64px; }
   .appbar .back { font-size: 13px; opacity: .9; cursor: pointer; display: inline-block; }
   .appbar h2 { margin: 4px 0 0; font-size: 19px; }
   .appbar small { opacity: .85; }
   .scroll { padding: 14px; overflow-y: auto; flex: 1; }
   .view { display: none; } .view.on { display: block; }
 
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .mock .row, #view-domov .row { justify-content: space-between; flex-wrap: nowrap; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
   .card h3 { margin: 0 0 4px; font-size: 15px; }
   .card p { margin: 4px 0; }
   .meta { color: var(--muted); font-size: 12px; }
   .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
   .reason { background: #fbeceb; border-left: 3px solid var(--zamietnuty); padding: 6px 9px; border-radius: 6px; font-size: 13px; }
+  .sec { margin: 14px 4px 8px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 
   label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 3px; }
   input, textarea, select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
   textarea { min-height: 70px; resize: vertical; }
-  button { font: inherit; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; background: var(--brand); color: #fff; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; background: var(--brand); color: #fff; font-weight: 600; }
+  button.ghost { background: #e4e8ee; color: var(--ink); }
+  button.danger { background: #fbeceb; color: var(--no); }
+  button.sm { padding: 5px 12px; font-size: 13px; }
   .full { width: 100%; margin-top: 12px; }
-  .notif { background: #fff7e0; border: 1px solid #f0d48a; border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; font-size: 13px; }
+  .err { display: none; margin-top: 10px; background: #fbeceb; color: #8f2f27; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .info { background: var(--accent-soft); color: #22584d; border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 10px; }
+  .notif { background: #fff7e0; border: 1px solid #f0d48a; border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
   .empty { color: var(--muted); text-align: center; padding: 18px 0; font-size: 14px; }
-  .formerr { display: none; margin-top: 10px; background: #fbeceb; color: #8f2f27; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
 
-  /* mock obrazovky */
-  .sec { margin: 14px 4px 8px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .in { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; min-height: 36px; }
-  .btn { display: block; width: 100%; text-align: center; background: var(--brand); color: #fff; border-radius: 8px; padding: 9px; margin-top: 12px; font-weight: 600; }
-  .btn.sm { display: inline-block; width: auto; padding: 5px 12px; margin: 0; font-size: 13px; }
-  .btn.ghost { background: #e4e8ee; color: var(--ink); }
-  .bubble { max-width: 78%; padding: 8px 11px; border-radius: 14px; margin: 6px 0; font-size: 14px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .tile:hover, .click:hover { border-color: var(--accent); }
+  .ico { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .tile span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .click { cursor: pointer; }
+
+  .li { display: flex; gap: 10px; align-items: center; background: #fff; border-bottom: 1px solid var(--line); padding: 11px 12px; cursor: pointer; }
+  .li:last-child { border-bottom: 0; } .li:hover { background: #f7f9fb; }
+  .list { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .av { width: 38px; height: 38px; border-radius: 50%; background: #cfe0dc; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); flex: none; font-size: 13px; }
+  .new { background: var(--no); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; }
+
+  .chat { display: flex; flex-direction: column; min-height: 600px; }
+  .msgs { flex: 1; }
+  .bubble { max-width: 78%; width: fit-content; padding: 8px 11px; border-radius: 14px; margin: 6px 0 2px; font-size: 14px; white-space: pre-wrap; }
   .them { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
   .me { background: var(--accent); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
-  .time { font-size: 11px; color: var(--muted); margin: 0 4px; }
-  .drop { border: 2px dashed #b9c3cf; border-radius: 12px; padding: 18px; text-align: center; color: var(--muted); background: #f7f9fb; }
+  .time { font-size: 11px; color: var(--muted); margin: 0 4px 6px; }
+  .time.r { text-align: right; }
+  .typing { font-size: 12px; color: var(--muted); font-style: italic; margin: 4px; display: none; }
+  .composer { display: flex; gap: 8px; position: sticky; bottom: 0; background: var(--bg); padding: 8px 0 2px; }
+
+  .drop { border: 2px dashed #b9c3cf; border-radius: 12px; padding: 16px; text-align: center; color: var(--muted); background: #f7f9fb; cursor: pointer; }
+  .drop b { color: var(--accent); }
   .file { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; margin-top: 8px; }
-  .ok-box { background: #e8f5ee; border: 1px solid #bfe3cf; color: #1f6b45; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .file .x { margin-left: auto; color: var(--no); cursor: pointer; font-size: 13px; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 4px 0; }
+  .kv span { color: var(--muted); font-size: 13px; }
+  .done { width: 64px; height: 64px; border-radius: 50%; background: #e8f5ee; color: var(--ok); display: flex; align-items: center; justify-content: center; margin: 14px auto 8px; }
+  .done svg.i { width: 34px; height: 34px; stroke-width: 2.4; }
+
   .grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; font-size: 12px; text-align: center; }
-  .slot { padding: 8px 0; border-radius: 8px; background: #fff; border: 1px solid var(--line); }
-  .slot.busy { background: #eceff3; color: #a3abb6; text-decoration: line-through; }
+  .slot { padding: 8px 0; border-radius: 8px; background: #fff; border: 1px solid var(--line); cursor: pointer; user-select: none; }
+  .slot.busy { background: #eceff3; color: #a3abb6; text-decoration: line-through; cursor: not-allowed; }
   .slot.sel { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
-  .tile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 14px; font-weight: 600; }
-  .tile i { display: block; font-style: normal; font-size: 24px; margin-bottom: 6px; }
-  .tile span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-  .new { background: var(--no); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-left: 6px; }
-  .av { width: 38px; height: 38px; border-radius: 50%; background: #cfe0dc; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); flex: none; }
-  .li { display: flex; gap: 10px; align-items: center; background: #fff; border-bottom: 1px solid var(--line); padding: 11px 12px; }
-  .big { font-size: 48px; text-align: center; margin: 18px 0 4px; }
-  .click { cursor: pointer; } .tile.click:hover, .card.click:hover, .li.click:hover { border-color: var(--accent); }
 
   .tabbar { display: flex; justify-content: space-around; background: #fff; border-top: 1px solid var(--line); padding: 8px 0 14px; font-size: 11px; color: var(--muted); }
-  .tabbar div { text-align: center; cursor: pointer; } .tabbar .on { color: var(--accent); font-weight: 700; }
-  .tabbar i { display: block; font-style: normal; font-size: 19px; }
+  .tabbar > div { text-align: center; cursor: pointer; position: relative; } .tabbar .on { color: var(--accent); font-weight: 700; }
+  .tabbar svg.i { display: block; margin: 0 auto 2px; }
+  .dot { position: absolute; top: -2px; right: 0; min-width: 16px; height: 16px; border-radius: 8px; background: var(--no); color: #fff; font-size: 10px; line-height: 16px; display: none; }
 
   #toast { position: fixed; right: 20px; bottom: 20px; max-width: 420px; padding: 12px 16px; border-radius: 10px; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.2); display: none; z-index: 10; }
   #toast.err { background: #a63a31; } #toast.ok { background: #2f6f53; }
-  #toast code { background: rgba(255,255,255,.18); padding: 1px 5px; border-radius: 4px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-topic" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4h16v-4"/></symbol>
+  <symbol id="i-room" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+</svg>
+
 <header>
   <h1>Moje štúdium – rozšírenie aplikácie</h1>
   <span>Tickety (R-002): živé API-Tickets 0.1.0 · ostatné funkcie: ukážka s mock dátami</span>
@@ -89,7 +119,7 @@
 
 <main>
   <div class="phone"><div class="screen">
-    <div class="statusbar"><span>9:41</span><span>●●● 100 %</span></div>
+    <div class="statusbar"><span>9:41</span><span>LTE · 100 %</span></div>
     <div class="appbar">
       <div class="back" id="back"></div>
       <h2 id="title">Moje štúdium</h2>
@@ -98,7 +128,7 @@
     <div class="scroll" id="scroll">
 
       <!-- DOMOV -->
-      <section class="view" data-view="domov" id="view-domov" data-title="Moje štúdium" data-back="" data-sub="" data-tab="domov">
+      <section class="view" data-view="domov" data-title="Moje štúdium" data-tab="domov">
         <div class="row" style="justify-content:flex-start;margin-bottom:10px">
           <span class="meta">Prihlásený:</span>
           <select id="student" style="width:auto;padding:3px 6px;font-size:13px">
@@ -106,21 +136,21 @@
             <option value="t-student-2">Študent 2 (stu-2)</option>
           </select>
         </div>
-        <div id="notifs"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="tile click" data-go="spravy"><i>💬</i>Správy<span>2 neprečítané</span></div>
-          <div class="tile click" data-go="tickety"><i>📋</i>Tickety<span id="tileTickety">vybavovanie žiadostí</span></div>
-          <div class="tile click" data-go="temy"><i>📝</i>Prihlásenie na tému<span>otvorené do 5. 12.</span></div>
-          <div class="tile click" data-go="odovzdanie"><i>📤</i>Odovzdanie zadaní<span>1 termín tento týždeň</span></div>
-          <div class="tile click" data-go="rezervacia"><i>🚪</i>Rezervácia miestnosti<span>Workzone</span></div>
-          <div class="tile click" data-go="notifikacie"><i>🔔</i>Notifikácie<span>prehľad upozornení</span></div>
+        <div id="notifsHome"></div>
+        <div class="tiles">
+          <div class="tile" data-go="spravy"><div class="ico"><svg class="i"><use href="#i-msg"/></svg></div>Správy<span id="tSpravy"></span></div>
+          <div class="tile" data-go="tickety"><div class="ico"><svg class="i"><use href="#i-ticket"/></svg></div>Tickety<span id="tTickety">vybavovanie žiadostí</span></div>
+          <div class="tile" data-go="temy"><div class="ico"><svg class="i"><use href="#i-topic"/></svg></div>Prihlásenie na tému<span id="tTemy"></span></div>
+          <div class="tile" data-go="odovzdanie"><div class="ico"><svg class="i"><use href="#i-upload"/></svg></div>Odovzdanie zadaní<span id="tOdovzdanie"></span></div>
+          <div class="tile" data-go="rezervacia"><div class="ico"><svg class="i"><use href="#i-room"/></svg></div>Rezervácia miestnosti<span id="tRezervacia"></span></div>
+          <div class="tile" data-go="notifikacie"><div class="ico"><svg class="i"><use href="#i-bell"/></svg></div>Notifikácie<span id="tNotif"></span></div>
         </div>
         <div class="sec">Najbližšie</div>
-        <div class="card click" data-go="odovzdanie"><div class="row"><h3>Odovzdanie: Zadanie 2 – AIS</h3><span class="badge" style="background:var(--warn)">o 2 dni</span></div><p class="meta">Termín 30. 11. 2026, 23:59</p></div>
+        <div class="card click" data-go="odovzdanie"><div class="row"><h3>Odovzdanie: Zadanie 2 – AIS</h3><span id="homeZadanie"></span></div><p class="meta">Termín 7. 12. 2026, 23:59</p></div>
       </section>
 
       <!-- TICKETY – živé API -->
-      <section class="view" data-view="tickety" data-title="Tickety" data-back="Domov" data-sub="Žiadosti na vyučujúcich a študijné oddelenie" data-tab="domov">
+      <section class="view" data-view="tickety" data-title="Tickety" data-back="domov" data-sub="Žiadosti na vyučujúcich a študijné oddelenie" data-tab="domov">
         <div class="card">
           <h3>Nový ticket</h3>
           <label for="predmet">Predmet</label>
@@ -133,120 +163,109 @@
             <option value="so">Študijné oddelenie</option>
           </select>
           <button class="full" id="podat">Odoslať ticket</button>
-          <div class="formerr" id="formErr"></div>
+          <div class="err" id="ticketErr"></div>
         </div>
-        <h3 style="margin:16px 4px 8px;font-size:15px">Moje tickety</h3>
+        <div class="sec">Moje tickety</div>
         <div id="mojeTickety"></div>
       </section>
 
-      <section class="view mock" data-view="spravy" data-title="Správy" data-back="Domov" data-sub="Konverzácie s vyučujúcimi" data-tab="spravy">
-<div class="in" style="color:var(--muted);margin-bottom:10px">🔍 Hľadať vyučujúceho alebo predmet</div>
-<div style="border-radius:12px;overflow:hidden;border:1px solid var(--line)">
-<div class="li click" data-go="chat"><div class="av">PN</div><div style="flex:1"><div class="row"><b style="font-size:14px">Ing. Peter Novák</b><span class="meta">9:20</span></div><div class="meta">Platí, miestnosť 3.15.</div></div><span class="new">1</span></div>
-<div class="li"><div class="av">MK</div><div style="flex:1"><div class="row"><b style="font-size:14px">Ing. Mária Kováčová</b><span class="meta">včera</span></div><div class="meta">Pošlite mi prosím osnovu do piatku.</div></div><span class="new">1</span></div>
-<div class="li"><div class="av">JH</div><div style="flex:1"><div class="row"><b style="font-size:14px">doc. Ing. Ján Horváth</b><span class="meta">22. 11.</span></div><div class="meta">Ty: Ďakujem za vysvetlenie.</div></div></div>
-<div class="li" style="border-bottom:0"><div class="av">LB</div><div style="flex:1"><div class="row"><b style="font-size:14px">Ing. Lucia Bieliková</b><span class="meta">18. 11.</span></div><div class="meta">Ty: Dobrý deň, môžem prísť na konzultáciu?</div></div></div>
-</div>
-<div class="btn click" data-mock>+ Nová správa</div>
-</section>
-<section class="view mock" data-view="chat" data-title="Ing. Peter Novák" data-back="Správy" data-sub="Architektúra informačných systémov" data-tab="spravy">
-<div class="time" style="text-align:center">Pondelok 24. 11.</div>
-<div class="bubble me">Dobrý deň, chcela by som sa opýtať, či môžeme v zadaní použiť aj Technology Usage viewpoint?</div>
-<div class="time" style="text-align:right">10:12 · prečítané</div>
-<div class="bubble them">Dobrý deň, áno, je to v poriadku. Uveďte ho v prílohe dokumentácie.</div>
-<div class="time">10:47</div>
-<div class="time" style="text-align:center;margin-top:10px">Dnes</div>
-<div class="bubble me">Ďakujem. Konzultácia vo štvrtok o 14:00 platí?</div>
-<div class="time" style="text-align:right">9:02</div>
-<div class="bubble them">Platí, miestnosť 3.15.</div>
-<div class="time">9:20</div>
-<div style="position:relative;margin-top:40px"><div class="in" style="padding-right:80px;color:var(--muted)">Napíšte správu…</div>
-<span class="btn sm click" data-mock style="position:absolute;right:4px;top:3px">Odoslať</span></div>
-</section>
-<section class="view mock" data-view="temy" data-title="Prihlásenie na tému" data-back="Štúdium" data-sub="Bakalársky projekt · prihlasovanie do 5. 12." data-tab="studium">
-<div class="card" style="border-color:var(--accent)"><div class="row"><h3>Mobilná aplikácia pre rezervácie</h3><span class="badge" style="background:var(--ok)">Prihlásená</span></div>
-<p class="meta">Vedúci: Ing. Mária Kováčová · obsadenosť 1/1</p><p style="font-size:13px">Návrh a implementácia mobilného klienta s napojením na existujúce API.</p></div>
-<div class="sec">Ďalšie témy</div>
-<div class="card"><div class="row"><h3>Analýza logov pomocou ML</h3><span class="badge" style="background:var(--grey)">Obsadená</span></div><p class="meta">Vedúci: doc. Ing. Ján Horváth · 2/2</p></div>
-<div class="card"><div class="row"><h3>Chatbot pre študijné oddelenie</h3><span class="badge" style="background:var(--accent)">Voľná</span></div><p class="meta">Vedúci: Ing. Peter Novák · 0/1</p>
-<div style="text-align:right;margin-top:6px"><span class="btn sm ghost click" data-mock>Detail</span> <span class="btn sm click" data-mock>Zmeniť na túto tému</span></div></div>
-<div class="card"><div class="row"><h3>Vizualizácia ArchiMate modelov</h3><span class="badge" style="background:var(--accent)">Voľná</span></div><p class="meta">Vedúci: Ing. Lucia Bieliková · 1/2</p>
-<div style="text-align:right;margin-top:6px"><span class="btn sm ghost click" data-mock>Detail</span> <span class="btn sm click" data-mock>Zmeniť na túto tému</span></div></div>
-<p class="meta" style="text-align:center">Môžeš byť prihlásená iba na jednu tému – zmena je možná do 5. 12.</p>
-</section>
-<section class="view mock" data-view="odovzdanie" data-title="Zadanie 2 – AIS" data-back="Štúdium" data-sub="Termín 30. 11. 2026, 23:59" data-tab="studium">
-<div class="card"><h3>Zadanie</h3><p style="font-size:13px">Odovzdajte SDD balík pre jednu vybranú funkcionalitu (PDF alebo ZIP, max. 50 MB).</p></div>
-<div class="sec">Tvoje odovzdanie</div>
-<div class="drop">📎<br>Pretiahni súbor alebo <b style="color:var(--accent)">vyber zo zariadenia</b></div>
-<div class="file"><span style="font-size:22px">📦</span><div style="flex:1"><b style="font-size:14px">SDD-Ticket.zip</b><div class="meta">4,2 MB · nahrané 9:14</div></div><span style="color:var(--no)">✕</span></div>
-<label>Poznámka pre vyučujúceho (nepovinné)</label>
-<div class="in" style="min-height:60px;color:var(--muted)">Repozitár: github.com/…/AIS-SDD</div>
-<div class="btn click" data-go="odovzdane">Odovzdať</div>
-<div class="sec">Predchádzajúce</div>
-<div class="card"><div class="row"><h3>Zadanie 1 – AIS</h3><span class="badge" style="background:var(--ok)">Odovzdané</span></div><p class="meta">Potvrdenie č. 2026-1104-0381 · 4. 11. 21:37</p></div>
-</section>
-<section class="view mock" data-view="odovzdane" data-title="Odovzdané" data-back="Štúdium" data-sub="" data-tab="studium">
-<div class="big">✅</div>
-<h3 style="text-align:center;margin:0 0 4px">Zadanie bolo odovzdané</h3>
-<p class="meta" style="text-align:center;margin-bottom:16px">Potvrdenie ti prišlo aj ako notifikácia.</p>
-<div class="card">
-<div class="row"><span class="meta">Zadanie</span><b style="font-size:14px">Zadanie 2 – AIS</b></div>
-<div class="row" style="margin-top:6px"><span class="meta">Súbor</span><b style="font-size:14px">SDD-Ticket.zip (4,2 MB)</b></div>
-<div class="row" style="margin-top:6px"><span class="meta">Odovzdané</span><b style="font-size:14px">28. 11. 2026 · 9:16</b></div>
-<div class="row" style="margin-top:6px"><span class="meta">Číslo potvrdenia</span><b style="font-size:14px">2026-1128-0912</b></div>
-</div>
-<div class="ok-box">Odovzdané včas – 2 dni pred termínom. Do termínu môžeš odovzdanie nahradiť novou verziou.</div>
-<div class="btn ghost click" data-go="studium">Späť na štúdium</div>
-</section>
-<section class="view mock" data-view="rezervacia" data-title="Rezervácia miestnosti" data-back="Domov" data-sub="Workzone · FIIT STU" data-tab="domov">
-<label>Dátum</label><div class="in">Štvrtok 4. 12. 2026</div>
-<label>Miestnosť</label><div class="in">Študovňa 2.40 · 6 miest · tabuľa, TV</div>
-<div class="sec">Voľné časy</div>
-<div class="grid"><div class="slot ">8:00</div><div class="slot busy">9:00</div><div class="slot busy">10:00</div><div class="slot ">11:00</div><div class="slot sel">12:00</div><div class="slot sel">13:00</div><div class="slot busy">14:00</div><div class="slot ">15:00</div><div class="slot ">16:00</div><div class="slot ">17:00</div><div class="slot busy">18:00</div><div class="slot ">19:00</div></div>
-<p class="meta" style="margin:8px 4px">Vybraté: 12:00 – 14:00 · max. 3 hodiny denne</p>
-<label>Počet osôb</label><div class="in">4</div>
-<div class="btn click" data-go="rezervovane">Rezervovať</div>
-<div class="sec">Moje rezervácie</div>
-<div class="card"><div class="row"><h3>Študovňa 1.12</h3><span class="badge" style="background:var(--ok)">Potvrdená</span></div><p class="meta">Po 1. 12. · 15:00 – 17:00</p></div>
-</section>
-<section class="view mock" data-view="rezervovane" data-title="Rezervované" data-back="Domov" data-sub="" data-tab="domov">
-<div class="big">🎉</div>
-<h3 style="text-align:center;margin:0 0 4px">Miestnosť je rezervovaná</h3>
-<p class="meta" style="text-align:center;margin-bottom:16px">Rezerváciu nájdeš v sekcii Moje rezervácie.</p>
-<div class="card">
-<div class="row"><span class="meta">Miestnosť</span><b style="font-size:14px">Študovňa 2.40</b></div>
-<div class="row" style="margin-top:6px"><span class="meta">Dátum</span><b style="font-size:14px">Štvrtok 4. 12. 2026</b></div>
-<div class="row" style="margin-top:6px"><span class="meta">Čas</span><b style="font-size:14px">12:00 – 14:00</b></div>
-<div class="row" style="margin-top:6px"><span class="meta">Počet osôb</span><b style="font-size:14px">4</b></div>
-</div>
-<div class="ok-box">🔔 Pripomenieme ti ju 30 minút pred začiatkom.</div>
-<div class="btn click" data-mock>Pridať do kalendára</div>
-<div class="btn ghost click" data-go="domov">Späť domov</div>
-</section>
-<section class="view mock" data-view="notifikacie" data-title="Notifikácie" data-back="Domov" data-sub="" data-tab="notif"><div id="notifsLive"></div>
-<div class="sec" style="margin-top:2px">Dnes</div>
-<div class="card"><div class="row"><h3>📋 Ticket schválený</h3><span class="meta">9:40</span></div><p class="meta">Predĺženie termínu zadania – Ing. Peter Novák</p></div>
-<div class="card"><div class="row"><h3>💬 Nová správa</h3><span class="meta">9:20</span></div><p class="meta">Ing. Peter Novák: Platí, miestnosť 3.15.</p></div>
-<div class="sec">Tento týždeň</div>
-<div class="card"><div class="row"><h3>📤 Blíži sa termín</h3><span class="meta">pi</span></div><p class="meta">Zadanie 2 – AIS · odovzdanie do 30. 11. 23:59</p></div>
-<div class="card"><div class="row"><h3>🚪 Rezervácia potvrdená</h3><span class="meta">št</span></div><p class="meta">Študovňa 1.12 · Po 1. 12. · 15:00 – 17:00</p></div>
-<div class="card"><div class="row"><h3>📝 Prihlásenie na tému</h3><span class="meta">st</span></div><p class="meta">Mobilná aplikácia pre rezervácie – potvrdené vedúcim</p></div>
-</section>
-<section class="view mock" data-view="studium" data-title="Štúdium" data-back="Domov" data-sub="Témy a zadania" data-tab="studium">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-<div class="tile click" data-go="temy"><i>📝</i>Prihlásenie na tému<span>otvorené do 5. 12.</span></div>
-<div class="tile click" data-go="odovzdanie"><i>📤</i>Odovzdanie zadaní<span>1 termín tento týždeň</span></div>
-</div>
-<div class="sec">Najbližšie termíny</div>
-<div class="card click" data-go="odovzdanie"><div class="row"><h3>Zadanie 2 – AIS</h3><span class="badge" style="background:var(--warn)">o 2 dni</span></div><p class="meta">30. 11. 2026, 23:59</p></div>
-<div class="card"><div class="row"><h3>Prihlásenie na tému BP</h3><span class="badge" style="background:var(--accent)">do 5. 12.</span></div><p class="meta">Bakalársky projekt</p></div>
-</section>
+      <!-- SPRÁVY -->
+      <section class="view" data-view="spravy" data-title="Správy" data-sub="Konverzácie s vyučujúcimi" data-tab="spravy">
+        <input id="hladat" placeholder="Hľadať vyučujúceho alebo predmet" style="margin-bottom:10px">
+        <div class="list" id="konverzacie"></div>
+        <button class="full" data-go="novaSprava">Nová správa</button>
+      </section>
+
+      <section class="view" data-view="novaSprava" data-title="Nová správa" data-back="spravy" data-tab="spravy">
+        <label for="nsKomu">Komu</label>
+        <select id="nsKomu"></select>
+        <label for="nsText">Správa</label>
+        <textarea id="nsText" placeholder="Dobrý deň, …" style="min-height:120px"></textarea>
+        <button class="full" id="nsOdoslat">Odoslať</button>
+        <div class="err" id="nsErr"></div>
+      </section>
+
+      <section class="view" data-view="chat" data-title="" data-back="spravy" data-tab="spravy">
+        <div class="chat">
+          <div class="msgs" id="msgs"></div>
+          <div class="typing" id="typing">píše…</div>
+          <div class="composer">
+            <input id="chatText" placeholder="Napíšte správu…">
+            <button id="chatSend" title="Odoslať"><svg class="i"><use href="#i-send"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ŠTÚDIUM -->
+      <section class="view" data-view="studium" data-title="Štúdium" data-sub="Témy a zadania" data-tab="studium">
+        <div class="tiles">
+          <div class="tile" data-go="temy"><div class="ico"><svg class="i"><use href="#i-topic"/></svg></div>Prihlásenie na tému<span>otvorené do 5. 12.</span></div>
+          <div class="tile" data-go="odovzdanie"><div class="ico"><svg class="i"><use href="#i-upload"/></svg></div>Odovzdanie zadaní<span>Zadanie 2 – AIS</span></div>
+        </div>
+        <div class="sec">Moja téma</div>
+        <div class="card click" data-go="temy" id="mojaTema"></div>
+        <div class="sec">Odovzdania</div>
+        <div id="historiaOdovzdani"></div>
+      </section>
+
+      <section class="view" data-view="temy" data-title="Prihlásenie na tému" data-back="studium" data-sub="Bakalársky projekt · prihlasovanie do 5. 12." data-tab="studium">
+        <div class="info">Môžeš byť prihlásená iba na jednu tému. Zmena je možná do 5. 12.</div>
+        <div id="zoznamTem"></div>
+      </section>
+
+      <section class="view" data-view="odovzdanie" data-title="Zadanie 2 – AIS" data-back="studium" data-sub="Termín 7. 12. 2026, 23:59" data-tab="studium">
+        <div class="card"><h3>Zadanie</h3><p style="font-size:13px">Odovzdajte SDD balík pre jednu vybranú funkcionalitu (PDF alebo ZIP, max. 50 MB).</p></div>
+        <div class="sec">Tvoje odovzdanie</div>
+        <input type="file" id="subor" accept=".pdf,.zip" hidden>
+        <div class="drop" id="drop">Pretiahni súbor sem alebo <b>vyber zo zariadenia</b><div class="meta">PDF alebo ZIP</div></div>
+        <div id="vybranySubor"></div>
+        <label for="poznamka">Poznámka pre vyučujúceho (nepovinné)</label>
+        <textarea id="poznamka" placeholder="napr. odkaz na repozitár"></textarea>
+        <button class="full" id="odovzdat">Odovzdať</button>
+        <div class="err" id="odovzdatErr"></div>
+      </section>
+
+      <section class="view" data-view="odovzdane" data-title="Odovzdané" data-back="studium" data-tab="studium">
+        <div class="done"><svg class="i"><use href="#i-check"/></svg></div>
+        <h3 style="text-align:center;margin:0 0 4px">Zadanie bolo odovzdané</h3>
+        <p class="meta" style="text-align:center;margin-bottom:14px">Potvrdenie ti prišlo aj ako notifikácia.</p>
+        <div class="card" id="potvrdenieOdovzdania"></div>
+        <button class="full ghost" data-go="studium">Späť na štúdium</button>
+      </section>
+
+      <!-- REZERVÁCIA -->
+      <section class="view" data-view="rezervacia" data-title="Rezervácia miestnosti" data-back="domov" data-sub="Workzone · FIIT STU" data-tab="domov">
+        <label for="rDatum">Dátum</label><select id="rDatum"></select>
+        <label for="rMiestnost">Miestnosť</label><select id="rMiestnost"></select>
+        <div class="sec">Voľné časy</div>
+        <div class="grid" id="sloty"></div>
+        <p class="meta" style="margin:8px 4px" id="vyber"></p>
+        <label for="rOsoby">Počet osôb</label><input id="rOsoby" type="number" min="1" value="2">
+        <button class="full" id="rezervovat">Rezervovať</button>
+        <div class="err" id="rezErr"></div>
+        <div class="sec">Moje rezervácie</div>
+        <div id="mojeRezervacie"></div>
+      </section>
+
+      <section class="view" data-view="rezervovane" data-title="Rezervované" data-back="rezervacia" data-tab="domov">
+        <div class="done"><svg class="i"><use href="#i-check"/></svg></div>
+        <h3 style="text-align:center;margin:0 0 4px">Miestnosť je rezervovaná</h3>
+        <p class="meta" style="text-align:center;margin-bottom:14px">Pripomenieme ti ju 30 minút pred začiatkom.</p>
+        <div class="card" id="potvrdenieRezervacie"></div>
+        <button class="full ghost" data-go="rezervacia">Moje rezervácie</button>
+      </section>
+
+      <!-- NOTIFIKÁCIE -->
+      <section class="view" data-view="notifikacie" data-title="Notifikácie" data-tab="notif">
+        <div id="zoznamNotifikacii"></div>
+      </section>
     </div>
+
     <div class="tabbar" id="tabbar">
-      <div data-go="domov" data-tab="domov"><i>🏠</i>Domov</div>
-      <div data-go="spravy" data-tab="spravy"><i>💬</i>Správy</div>
-      <div data-go="studium" data-tab="studium"><i>📚</i>Štúdium</div>
-      <div data-go="notifikacie" data-tab="notif"><i>🔔</i>Notifikácie</div>
+      <div data-go="domov" data-tab="domov"><svg class="i"><use href="#i-home"/></svg>Domov</div>
+      <div data-go="spravy" data-tab="spravy"><svg class="i"><use href="#i-msg"/></svg>Správy<span class="dot" id="dotSpravy"></span></div>
+      <div data-go="studium" data-tab="studium"><svg class="i"><use href="#i-book"/></svg>Štúdium</div>
+      <div data-go="notifikacie" data-tab="notif"><svg class="i"><use href="#i-bell"/></svg>Notifikácie</div>
     </div>
   </div></div>
 </main>
@@ -255,117 +274,369 @@
 
 <script>
 const STAV = { podany: "Podaný", v_posudzovani: "V posudzovaní", schvaleny: "Schválený", zamietnuty: "Zamietnutý" };
-const BACK = {"Domov": "domov", "Správy": "spravy", "Štúdium": "studium"};
+const TITLES = { domov: "Domov", spravy: "Správy", studium: "Štúdium", rezervacia: "Rezervácia miestnosti" };
 const $ = id => document.getElementById(id);
-let notifSeen = 0;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const badge = (text, color) => `<span class="badge" style="background:var(--${color})">${esc(text)}</span>`;
+const hhmm = d => d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+const cas = iso => iso ? new Date(iso).toLocaleString("sk-SK", {day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}) : "";
 
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function badge(stav) { return `<span class="badge" style="background:var(--${stav})">${STAV[stav]}</span>`; }
-function cas(iso) { return iso ? new Date(iso).toLocaleString("sk-SK", {day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}) : ""; }
-function adresat(a) { return a.typ === "vyucujuci" ? `vyučujúci ${esc(a.vyucujuciId)}` : "študijné oddelenie"; }
-function toast(msg, ok) {
+function toast(msg, ok = true) {
   const t = $("toast"); t.innerHTML = msg; t.className = ok ? "ok" : "err"; t.style.display = "block";
-  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4500);
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 4000);
 }
+function showErr(id, text) { const e = $(id); e.textContent = text; e.style.display = text ? "block" : "none"; }
+const aktivnaObrazovka = () => (document.querySelector(".view.on") || {}).dataset?.view;
 
-// --- navigácia v telefóne ---
+/* ---------- navigácia ---------- */
+let aktualnyChat = null;
 function go(name) {
   const v = document.querySelector(`.view[data-view="${name}"]`);
   if (!v) return;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x === v));
-  $("title").textContent = v.dataset.title;
-  $("subtitle").textContent = v.dataset.sub || "";
-  $("back").textContent = v.dataset.back ? "‹ " + v.dataset.back : "";
-  $("back").dataset.go = BACK[v.dataset.back] || "domov";
-  document.querySelectorAll("#tabbar div").forEach(t => t.classList.toggle("on", t.dataset.tab === v.dataset.tab));
-  $("scroll").scrollTop = 0;
+  $("title").textContent = name === "chat" && aktualnyChat ? aktualnyChat.meno : v.dataset.title;
+  $("subtitle").textContent = name === "chat" && aktualnyChat ? aktualnyChat.predmet : (v.dataset.sub || "");
+  const back = v.dataset.back;
+  $("back").textContent = back ? "‹ " + (TITLES[back] || "Späť") : "";
+  $("back").dataset.go = back || "";
+  document.querySelectorAll("#tabbar > div").forEach(t => t.classList.toggle("on", t.dataset.tab === v.dataset.tab));
+  $("scroll").scrollTop = name === "chat" ? 1e6 : 0;
+  if (name === "chat") setTimeout(() => $("chatText").focus(), 50);
   try { sessionStorage.setItem("view", name); } catch (e) {}
 }
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-go], [data-mock]");
-  if (!el) return;
-  if (el.hasAttribute("data-mock")) { toast("Toto je ukážka s mock dátami – funkčné sú zatiaľ iba tickety.", true); return; }
-  go(el.dataset.go);
+  const el = e.target.closest("[data-go]");
+  if (el && el.dataset.go) go(el.dataset.go);
 });
 
-// --- tickety: živé API-Tickets ---
-async function api(token, method, path, body, extraHeaders = {}, quiet = false) {
+/* ---------- notifikácie (mock + živé z ticketov) ---------- */
+const mockNotif = [
+  { text: "Blíži sa termín: Zadanie 2 – AIS (7. 12.)", kedy: "včera" },
+  { text: "Rezervácia potvrdená: Študovňa 1.12, 15:00 – 17:00", kedy: "št" },
+];
+let ticketNotif = [];
+function pridajNotif(text) { mockNotif.unshift({ text, kedy: hhmm(new Date()) }); renderNotif(); }
+function renderNotif() {
+  const all = [...ticketNotif, ...mockNotif];
+  $("zoznamNotifikacii").innerHTML = all.length ? all.map(n =>
+    `<div class="card"><div class="row"><span style="font-size:14px">${esc(n.text)}</span><span class="meta" style="white-space:nowrap">${esc(n.kedy)}</span></div></div>`).join("")
+    : `<div class="empty">Žiadne notifikácie.</div>`;
+  $("tNotif").textContent = `${all.length} upozornení`;
+}
+
+/* ---------- SPRÁVY ---------- */
+const VYUCUJUCI = [
+  { id: "pn", meno: "Ing. Peter Novák", predmet: "Architektúra informačných systémov" },
+  { id: "mk", meno: "Ing. Mária Kováčová", predmet: "Bakalársky projekt" },
+  { id: "jh", meno: "doc. Ing. Ján Horváth", predmet: "Databázové systémy" },
+  { id: "lb", meno: "Ing. Lucia Bieliková", predmet: "Softvérové inžinierstvo" },
+  { id: "tv", meno: "Mgr. Tomáš Varga", predmet: "Matematika 2" },
+];
+const ODPOVEDE = [
+  "Dobrý deň, ďakujem za správu. Pozriem sa na to a ozvem sa.",
+  "Áno, je to v poriadku.",
+  "Prídite prosím na konzultáciu vo štvrtok o 14:00.",
+  "Rozumiem, podrobnosti vám pošlem do zajtra.",
+];
+const konv = {
+  pn: { neprecitane: 1, spravy: [
+    { ja: true, text: "Dobrý deň, môžeme v zadaní použiť aj Technology Usage viewpoint?", cas: "Po 10:12", precitane: true },
+    { ja: false, text: "Dobrý deň, áno. Uveďte ho v prílohe dokumentácie.", cas: "Po 10:47" },
+    { ja: true, text: "Ďakujem. Konzultácia vo štvrtok o 14:00 platí?", cas: "9:02", precitane: true },
+    { ja: false, text: "Platí, miestnosť 3.15.", cas: "9:20" } ] },
+  mk: { neprecitane: 1, spravy: [
+    { ja: false, text: "Pošlite mi prosím osnovu práce do piatku.", cas: "včera" } ] },
+  jh: { neprecitane: 0, spravy: [
+    { ja: true, text: "Ďakujem za vysvetlenie normalizácie.", cas: "22. 11.", precitane: true } ] },
+  lb: { neprecitane: 0, spravy: [
+    { ja: true, text: "Dobrý deň, môžem prísť na konzultáciu?", cas: "18. 11.", precitane: true } ] },
+};
+const inicialy = m => m.replace(/(Ing|doc|Mgr)\.\s*/g, "").split(" ").map(x => x[0]).join("").slice(0, 2);
+const vyucujuci = id => VYUCUJUCI.find(x => x.id === id);
+
+function renderKonverzacie() {
+  const q = $("hladat").value.trim().toLowerCase();
+  const ids = Object.keys(konv).filter(id => !q || (vyucujuci(id).meno + " " + vyucujuci(id).predmet).toLowerCase().includes(q));
+  $("konverzacie").innerHTML = ids.length ? ids.map(id => {
+    const v = vyucujuci(id), k = konv[id], last = k.spravy[k.spravy.length - 1];
+    return `<div class="li" data-chat="${id}"><div class="av">${inicialy(v.meno)}</div>
+      <div style="flex:1;min-width:0"><div class="row"><b style="font-size:14px">${esc(v.meno)}</b><span class="meta">${esc(last.cas)}</span></div>
+      <div class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last.ja ? "Ty: " : ""}${esc(last.text)}</div></div>
+      ${k.neprecitane ? `<span class="new">${k.neprecitane}</span>` : ""}</div>`;
+  }).join("") : `<div class="empty">Nič sa nenašlo.</div>`;
+  const spolu = Object.values(konv).reduce((a, k) => a + k.neprecitane, 0);
+  $("tSpravy").textContent = spolu ? `${spolu} neprečítané` : "všetko prečítané";
+  $("dotSpravy").textContent = spolu; $("dotSpravy").style.display = spolu ? "block" : "none";
+}
+$("hladat").oninput = renderKonverzacie;
+$("konverzacie").onclick = e => { const li = e.target.closest("[data-chat]"); if (li) otvorChat(li.dataset.chat); };
+
+function otvorChat(id) {
+  aktualnyChat = { id, ...vyucujuci(id) };
+  konv[id].neprecitane = 0;
+  renderChat(); renderKonverzacie(); go("chat");
+}
+function renderChat() {
+  const k = konv[aktualnyChat.id];
+  $("msgs").innerHTML = k.spravy.map(s =>
+    `<div class="bubble ${s.ja ? "me" : "them"}">${esc(s.text)}</div><div class="time ${s.ja ? "r" : ""}">${esc(s.cas)}${s.ja && s.precitane ? " · prečítané" : ""}</div>`).join("");
+  $("scroll").scrollTop = 1e6;
+}
+const chatOtvoreny = id => aktualnyChat && aktualnyChat.id === id && aktivnaObrazovka() === "chat";
+function odosliSpravu(id, text) {
+  const k = konv[id];
+  const sprava = { ja: true, text, cas: hhmm(new Date()) };
+  k.spravy.push(sprava);
+  if (chatOtvoreny(id)) renderChat();
+  renderKonverzacie();
+  setTimeout(() => {
+    sprava.precitane = true;
+    if (chatOtvoreny(id)) { renderChat(); $("typing").style.display = "block"; $("scroll").scrollTop = 1e6; }
+  }, 900);
+  setTimeout(() => {
+    $("typing").style.display = "none";
+    const v = vyucujuci(id);
+    k.spravy.push({ ja: false, text: ODPOVEDE[Math.floor(Math.random() * ODPOVEDE.length)], cas: hhmm(new Date()) });
+    if (chatOtvoreny(id)) renderChat();
+    else { k.neprecitane++; toast(`Nová správa od ${esc(v.meno)}`); }
+    pridajNotif(`Nová správa: ${v.meno}`);
+    renderKonverzacie();
+  }, 2600);
+}
+function chatOdoslat() {
+  const t = $("chatText").value.trim();
+  if (!t) return;
+  $("chatText").value = "";
+  odosliSpravu(aktualnyChat.id, t);
+}
+$("chatSend").onclick = chatOdoslat;
+$("chatText").onkeydown = e => { if (e.key === "Enter") chatOdoslat(); };
+
+$("nsKomu").innerHTML = VYUCUJUCI.map(v => `<option value="${v.id}">${esc(v.meno)} – ${esc(v.predmet)}</option>`).join("");
+$("nsOdoslat").onclick = () => {
+  const id = $("nsKomu").value, t = $("nsText").value.trim();
+  if (!t) return showErr("nsErr", "Napíš text správy.");
+  showErr("nsErr", "");
+  if (!konv[id]) konv[id] = { neprecitane: 0, spravy: [] };
+  $("nsText").value = "";
+  aktualnyChat = { id, ...vyucujuci(id) };
+  go("chat");
+  odosliSpravu(id, t);
+  renderChat();
+};
+
+/* ---------- TÉMY ---------- */
+const temy = [
+  { id: 1, nazov: "Mobilná aplikácia pre rezervácie", veduci: "Ing. Mária Kováčová", kap: 1, obs: 0, popis: "Návrh a implementácia mobilného klienta s napojením na existujúce API." },
+  { id: 2, nazov: "Analýza logov pomocou ML", veduci: "doc. Ing. Ján Horváth", kap: 2, obs: 2, popis: "Detekcia anomálií v aplikačných logoch pomocou strojového učenia." },
+  { id: 3, nazov: "Chatbot pre študijné oddelenie", veduci: "Ing. Peter Novák", kap: 1, obs: 0, popis: "Asistent, ktorý odpovedá na časté otázky študentov." },
+  { id: 4, nazov: "Vizualizácia ArchiMate modelov", veduci: "Ing. Lucia Bieliková", kap: 2, obs: 1, popis: "Webový nástroj na prehliadanie ArchiMate modelov exportovaných zo Sparx EA." },
+];
+let mojaTema = null, otvorenyDetail = null;
+function renderTemy() {
+  const zoradene = [...temy].sort((a, b) => (b.id === mojaTema) - (a.id === mojaTema));
+  $("zoznamTem").innerHTML = zoradene.map(t => {
+    const moja = t.id === mojaTema, obs = t.obs + (moja ? 1 : 0), plna = obs >= t.kap && !moja;
+    const stav = moja ? badge("Prihlásená", "ok") : plna ? badge("Obsadená", "grey") : badge("Voľná", "accent");
+    return `<div class="card" style="${moja ? "border-color:var(--accent)" : ""}">
+      <div class="row"><h3>${esc(t.nazov)}</h3>${stav}</div>
+      <p class="meta">Vedúci: ${esc(t.veduci)} · obsadenosť ${obs}/${t.kap}</p>
+      ${otvorenyDetail === t.id ? `<p style="font-size:13px">${esc(t.popis)}</p>` : ""}
+      <div class="row" style="justify-content:flex-end;margin-top:6px">
+        <button class="sm ghost" data-detail="${t.id}">${otvorenyDetail === t.id ? "Skryť" : "Detail"}</button>
+        ${moja ? `<button class="sm danger" data-odhlasit="${t.id}">Odhlásiť sa</button>`
+          : plna ? "" : `<button class="sm" data-prihlasit="${t.id}">${mojaTema ? "Zmeniť na túto tému" : "Prihlásiť sa"}</button>`}
+      </div></div>`;
+  }).join("");
+  const m = temy.find(t => t.id === mojaTema);
+  $("mojaTema").innerHTML = m ? `<div class="row"><h3>${esc(m.nazov)}</h3>${badge("Prihlásená", "ok")}</div><p class="meta">Vedúci: ${esc(m.veduci)}</p>`
+    : `<div class="row"><h3>Zatiaľ bez témy</h3>${badge("do 5. 12.", "warn")}</div><p class="meta">Vyber si tému bakalárskeho projektu</p>`;
+  $("tTemy").textContent = m ? "prihlásená" : "otvorené do 5. 12.";
+}
+$("zoznamTem").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.detail) otvorenyDetail = otvorenyDetail === +b.dataset.detail ? null : +b.dataset.detail;
+  if (b.dataset.prihlasit) {
+    const t = temy.find(x => x.id === +b.dataset.prihlasit);
+    if (mojaTema && !confirm(`Zmeniť tému na „${t.nazov}“? Z pôvodnej témy budeš odhlásená.`)) return;
+    mojaTema = t.id; toast(`Prihlásená na tému „${esc(t.nazov)}“.`); pridajNotif(`Prihlásenie na tému: ${t.nazov}`);
+  }
+  if (b.dataset.odhlasit) { mojaTema = null; toast("Odhlásená z témy."); }
+  renderTemy();
+};
+
+/* ---------- ODOVZDANIE ---------- */
+let subor = null;
+const historia = [{ zadanie: "Zadanie 1 – AIS", subor: "zadanie1.pdf", kedy: "4. 11. 21:37", cislo: "2026-1104-0381" }];
+const velkost = b => b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " kB";
+function renderSubor() {
+  $("vybranySubor").innerHTML = subor ? `<div class="file"><svg class="i" style="color:var(--accent)"><use href="#i-file"/></svg>
+    <div><b style="font-size:14px">${esc(subor.name)}</b><div class="meta">${velkost(subor.size)}</div></div><span class="x" id="zmazSubor">Odstrániť</span></div>` : "";
+}
+function vyberSubor(f) {
+  if (!f) return;
+  if (!/\.(pdf|zip)$/i.test(f.name)) return showErr("odovzdatErr", "Povolené sú iba súbory PDF alebo ZIP.");
+  if (f.size > 50 * 1048576) return showErr("odovzdatErr", "Súbor je väčší ako 50 MB.");
+  showErr("odovzdatErr", ""); subor = f; renderSubor();
+}
+$("drop").onclick = () => $("subor").click();
+$("subor").onchange = e => vyberSubor(e.target.files[0]);
+$("drop").ondragover = e => { e.preventDefault(); $("drop").style.borderColor = "var(--accent)"; };
+$("drop").ondragleave = () => $("drop").style.borderColor = "";
+$("drop").ondrop = e => { e.preventDefault(); $("drop").style.borderColor = ""; vyberSubor(e.dataTransfer.files[0]); };
+$("vybranySubor").onclick = e => { if (e.target.id === "zmazSubor") { subor = null; $("subor").value = ""; renderSubor(); } };
+$("odovzdat").onclick = () => {
+  if (!subor) return showErr("odovzdatErr", "Najprv vyber súbor na odovzdanie.");
+  const d = new Date();
+  const cislo = `2026-${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(Math.random() * 9000) + 1000}`;
+  const zaznam = { zadanie: "Zadanie 2 – AIS", subor: subor.name, velkost: velkost(subor.size),
+    kedy: d.toLocaleString("sk-SK", {day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}), cislo };
+  historia.unshift(zaznam);
+  $("potvrdenieOdovzdania").innerHTML = `
+    <div class="kv"><span>Zadanie</span><b>${esc(zaznam.zadanie)}</b></div>
+    <div class="kv"><span>Súbor</span><b>${esc(zaznam.subor)} (${zaznam.velkost})</b></div>
+    <div class="kv"><span>Odovzdané</span><b>${esc(zaznam.kedy)}</b></div>
+    <div class="kv"><span>Číslo potvrdenia</span><b>${cislo}</b></div>`;
+  subor = null; $("subor").value = ""; $("poznamka").value = ""; renderSubor(); renderOdovzdania();
+  pridajNotif(`Odovzdanie potvrdené: Zadanie 2 – AIS (${cislo})`);
+  go("odovzdane");
+};
+function renderOdovzdania() {
+  $("historiaOdovzdani").innerHTML = historia.map(h =>
+    `<div class="card"><div class="row"><h3>${esc(h.zadanie)}</h3>${badge("Odovzdané", "ok")}</div><p class="meta">${esc(h.subor)} · ${esc(h.kedy)} · č. ${esc(h.cislo)}</p></div>`).join("");
+  const z2 = historia.some(h => h.zadanie === "Zadanie 2 – AIS");
+  const zostava = Math.max(0, Math.ceil((new Date(2026, 11, 7, 23, 59) - new Date()) / 864e5));
+  $("homeZadanie").innerHTML = z2 ? badge("Odovzdané", "ok") : badge(zostava ? `o ${zostava} ${zostava === 1 ? "deň" : zostava < 5 ? "dni" : "dní"}` : "dnes", "warn");
+  $("tOdovzdanie").textContent = z2 ? "všetko odovzdané" : "1 termín tento týždeň";
+}
+
+/* ---------- REZERVÁCIA ---------- */
+const MIESTNOSTI = [
+  { id: "2.40", nazov: "Študovňa 2.40", info: "6 miest · tabuľa, TV", kap: 6, obs: [9, 10, 14, 18] },
+  { id: "1.12", nazov: "Študovňa 1.12", info: "4 miesta · tabuľa", kap: 4, obs: [8, 12, 13, 16, 17] },
+  { id: "3.05", nazov: "Zasadačka 3.05", info: "10 miest · projektor", kap: 10, obs: [10, 11, 15] },
+];
+const HODINY = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+const dni = [...Array(5)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d; });
+const datumText = d => d.toLocaleDateString("sk-SK", { weekday: "short", day: "numeric", month: "numeric" });
+const rezervacie = [{ id: 1, miestnost: "Študovňa 1.12", datum: datumText(dni[0]), od: 15, do: 17, osoby: 3 }];
+let vybrate = [];
+$("rDatum").innerHTML = dni.map((d, i) => `<option value="${i}">${d.toLocaleDateString("sk-SK", { weekday: "long", day: "numeric", month: "numeric" })}</option>`).join("");
+$("rMiestnost").innerHTML = MIESTNOSTI.map(m => `<option value="${m.id}">${m.nazov} · ${m.info}</option>`).join("");
+function obsadene() {
+  const m = MIESTNOSTI.find(x => x.id === $("rMiestnost").value), den = +$("rDatum").value;
+  const obs = new Set(m.obs.map(h => HODINY[(HODINY.indexOf(h) + den * 3) % HODINY.length]));
+  const datum = datumText(dni[den]);
+  rezervacie.filter(r => r.miestnost === m.nazov && r.datum === datum).forEach(r => { for (let h = r.od; h < r.do; h++) obs.add(h); });
+  return obs;
+}
+function renderSloty() {
+  const obs = obsadene();
+  vybrate = vybrate.filter(h => !obs.has(h));
+  $("sloty").innerHTML = HODINY.map(h => `<div class="slot ${obs.has(h) ? "busy" : vybrate.includes(h) ? "sel" : ""}" data-h="${h}">${h}:00</div>`).join("");
+  $("vyber").textContent = vybrate.length ? `Vybraté: ${Math.min(...vybrate)}:00 – ${Math.max(...vybrate) + 1}:00 · max. 3 hodiny` : "Vyber 1 – 3 hodiny za sebou.";
+}
+$("sloty").onclick = e => {
+  const s = e.target.closest(".slot"); if (!s || s.classList.contains("busy")) return;
+  const h = +s.dataset.h;
+  if (vybrate.includes(h)) vybrate = vybrate.filter(x => x < h);
+  else if (vybrate.length && vybrate.length < 3 && (h === Math.max(...vybrate) + 1 || h === Math.min(...vybrate) - 1)) vybrate.push(h);
+  else vybrate = [h];
+  showErr("rezErr", ""); renderSloty();
+};
+$("rDatum").onchange = $("rMiestnost").onchange = () => { vybrate = []; renderSloty(); };
+$("rezervovat").onclick = () => {
+  const m = MIESTNOSTI.find(x => x.id === $("rMiestnost").value), osoby = +$("rOsoby").value;
+  if (!vybrate.length) return showErr("rezErr", "Vyber aspoň jednu voľnú hodinu.");
+  if (!osoby || osoby < 1) return showErr("rezErr", "Zadaj počet osôb.");
+  if (osoby > m.kap) return showErr("rezErr", `${m.nazov} má kapacitu ${m.kap} osôb.`);
+  const r = { id: Date.now(), miestnost: m.nazov, datum: datumText(dni[+$("rDatum").value]), od: Math.min(...vybrate), do: Math.max(...vybrate) + 1, osoby };
+  rezervacie.unshift(r);
+  $("potvrdenieRezervacie").innerHTML = `
+    <div class="kv"><span>Miestnosť</span><b>${esc(r.miestnost)}</b></div>
+    <div class="kv"><span>Dátum</span><b>${esc(r.datum)}</b></div>
+    <div class="kv"><span>Čas</span><b>${r.od}:00 – ${r.do}:00</b></div>
+    <div class="kv"><span>Počet osôb</span><b>${r.osoby}</b></div>`;
+  vybrate = []; renderSloty(); renderRezervacie();
+  pridajNotif(`Rezervácia potvrdená: ${r.miestnost}, ${r.datum} ${r.od}:00 – ${r.do}:00`);
+  go("rezervovane");
+};
+function renderRezervacie() {
+  $("mojeRezervacie").innerHTML = rezervacie.length ? rezervacie.map(r =>
+    `<div class="card"><div class="row"><h3>${esc(r.miestnost)}</h3>${badge("Potvrdená", "ok")}</div>
+     <div class="row"><p class="meta">${esc(r.datum)} · ${r.od}:00 – ${r.do}:00 · ${r.osoby} os.</p><button class="sm danger" data-zrusit="${r.id}">Zrušiť</button></div></div>`).join("")
+    : `<div class="empty">Žiadne rezervácie.</div>`;
+  $("tRezervacia").textContent = rezervacie.length ? `${rezervacie.length} aktívne` : "Workzone";
+}
+$("mojeRezervacie").onclick = e => {
+  const b = e.target.closest("[data-zrusit]"); if (!b) return;
+  const i = rezervacie.findIndex(r => r.id === +b.dataset.zrusit);
+  if (i < 0 || !confirm(`Zrušiť rezerváciu ${rezervacie[i].miestnost}?`)) return;
+  rezervacie.splice(i, 1); renderRezervacie(); renderSloty(); toast("Rezervácia zrušená.");
+};
+
+/* ---------- TICKETY: živé API-Tickets ---------- */
+async function api(token, method, path, body, extraHeaders = {}) {
   const opts = { method, headers: { "Authorization": "Bearer " + token, ...extraHeaders } };
   if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
   const r = await fetch("/api/v1" + path, opts);
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    let msg = `<b>${r.status} – ${esc(data.title || "Chyba")}</b>`;
-    if (data.pravidlo) msg += ` · pravidlo <code>${esc(data.pravidlo)}</code>`;
-    if (data.detail) msg += `<br>${esc(data.detail)}`;
-    if (!quiet) toast(msg, false);
-    throw data;
-  }
+  if (!r.ok) throw data;
   return data;
 }
-
 const POLE = { predmet: "Predmet", popis: "Popis" };
 $("podat").onclick = async () => {
-  $("formErr").style.display = "none";
+  showErr("ticketErr", "");
   const a = $("adresat").value;
   const body = {
-    predmet: $("predmet").value.trim(),
-    popis: $("popis").value.trim(),
+    predmet: $("predmet").value.trim(), popis: $("popis").value.trim(),
     adresat: a === "so" ? { typ: "studijne_oddelenie" } : { typ: "vyucujuci", vyucujuciId: a }
   };
   try {
-    const t = await api($("student").value, "POST", "/tickets", body, { "Idempotency-Key": crypto.randomUUID() }, true);
-    toast(`Ticket „${esc(t.predmet)}“ bol podaný.`, true);
+    const t = await api($("student").value, "POST", "/tickets", body, { "Idempotency-Key": crypto.randomUUID() });
+    toast(`Ticket „${esc(t.predmet)}“ bol podaný.`);
     $("predmet").value = ""; $("popis").value = "";
     refresh();
   } catch (e) {
     if (e && e.status === 422) {
       const ch = (e.chybajuceUdaje || []).map(x => POLE[x.split(".").pop()] || x);
-      $("formErr").textContent = "Vyplň povinné údaje: " + ch.join(", ") + " (pravidlo BR-005).";
-      $("formErr").style.display = "block";
-    } else if (e && e.title) {
-      toast(`<b>${e.status} – ${esc(e.title)}</b>`, false);
-    }
+      showErr("ticketErr", "Vyplň povinné údaje: " + ch.join(", ") + " (pravidlo BR-005).");
+    } else showErr("ticketErr", e && e.title ? `${e.status} – ${e.title}` : "Server nie je dostupný.");
   }
 };
-
 async function nacitajTickety() {
-  const data = await api($("student").value, "GET", "/tickets", null, {}, true);
-  const otvorene = data.polozky.filter(t => t.stav === "podany" || t.stav === "v_posudzovani").length;
-  $("tileTickety").textContent = data.polozky.length ? `${otvorene} otvorené · ${data.polozky.length} spolu` : "vybavovanie žiadostí";
-  const el = $("mojeTickety");
-  if (!data.polozky.length) { el.innerHTML = `<div class="empty">Zatiaľ žiadne tickety.</div>`; return; }
-  el.innerHTML = data.polozky.map(t => `
+  const data = await api($("student").value, "GET", "/tickets");
+  const otv = data.polozky.filter(t => t.stav === "podany" || t.stav === "v_posudzovani").length;
+  $("tTickety").textContent = data.polozky.length ? `${otv} otvorené · ${data.polozky.length} spolu` : "vybavovanie žiadostí";
+  $("mojeTickety").innerHTML = data.polozky.length ? data.polozky.map(t => `
     <div class="card">
-      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(t.predmet)}</h3>${badge(t.stav)}</div>
-      <p class="meta">Pre ${adresat(t.adresat)} · podaný ${cas(t.casPodania)}</p>
+      <div class="row"><h3>${esc(t.predmet)}</h3><span class="badge" style="background:var(--${t.stav})">${STAV[t.stav]}</span></div>
+      <p class="meta">Pre ${t.adresat.typ === "vyucujuci" ? "vyučujúci " + esc(t.adresat.vyucujuciId) : "študijné oddelenie"} · podaný ${cas(t.casPodania)}</p>
       ${t.posudzovatelId ? `<p class="meta">Posudzuje ${esc(t.posudzovatelId)}</p>` : ""}
       ${t.stav === "zamietnuty" && t.odovodnenie ? `<div class="reason">Dôvod: ${esc(t.odovodnenie)}</div>` : ""}
-    </div>`).join("");
+    </div>`).join("") : `<div class="empty">Zatiaľ žiadne tickety.</div>`;
 }
-
-async function nacitajNotifikacie() {
-  const r = await fetch("/demo/notifikacie"); const all = await r.json();
+let notifSeen = 0;
+async function nacitajTicketNotif() {
+  const all = await (await fetch("/demo/notifikacie")).json();
   const mojeId = $("student").value === "t-student-1" ? "stu-1" : "stu-2";
-  const moje = all.filter(n => n.prijemca === mojeId).slice(-3).reverse();
-  const html = moje.map(n =>
-    `<div class="notif">🔔 Ticket <b>${esc(n.predmet)}</b> je teraz <b>${STAV[n.stav] || esc(n.stav)}</b></div>`).join("");
-  $("notifs").innerHTML = html;
-  const live = document.getElementById("notifsLive"); if (live) live.innerHTML = html;
-  if (all.length > notifSeen && notifSeen) {
-    const n = all[all.length - 1];
-    if (n.prijemca === mojeId) toast(`🔔 Notifikácia: ticket je ${STAV[n.stav]}`, true);
-  }
+  const moje = all.filter(n => n.prijemca === mojeId).reverse();
+  ticketNotif = moje.map(n => ({ text: `Ticket „${n.predmet}“ je teraz ${STAV[n.stav] || n.stav}`, kedy: "teraz" }));
+  $("notifsHome").innerHTML = moje.slice(0, 2).map(n =>
+    `<div class="notif"><svg class="i" style="color:var(--warn)"><use href="#i-bell"/></svg><span>Ticket <b>${esc(n.predmet)}</b> je teraz <b>${STAV[n.stav] || esc(n.stav)}</b></span></div>`).join("");
+  if (all.length > notifSeen && notifSeen && all[all.length - 1].prijemca === mojeId) toast(`Notifikácia: ticket je ${STAV[all[all.length - 1].stav]}`);
   notifSeen = all.length;
+  renderNotif();
 }
-
-async function refresh() {
-  try { await Promise.all([nacitajTickety(), nacitajNotifikacie()]); } catch (e) {}
-}
+async function refresh() { try { await Promise.all([nacitajTickety(), nacitajTicketNotif()]); } catch (e) {} }
 $("student").onchange = refresh;
 
+/* ---------- štart ---------- */
+renderKonverzacie(); renderTemy(); renderOdovzdania(); renderSloty(); renderRezervacie(); renderNotif();
 let start = location.hash.slice(1) || "domov";
 try { if (!location.hash) start = sessionStorage.getItem("view") || "domov"; } catch (e) {}
+if (start === "chat" && location.hash) { aktualnyChat = { id: "pn", ...vyucujuci("pn") }; konv.pn.neprecitane = 0; renderChat(); renderKonverzacie(); }
+else if (["chat", "odovzdane", "rezervovane", "novaSprava"].includes(start)) start = "domov";
 go(start);
 refresh();
 setInterval(refresh, 2500);
