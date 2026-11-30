@@ -146,7 +146,7 @@
           <div class="tile" data-go="notifikacie"><div class="ico"><svg class="i"><use href="#i-bell"/></svg></div>Notifikácie<span id="tNotif"></span></div>
         </div>
         <div class="sec">Najbližšie</div>
-        <div class="card click" data-go="odovzdanie"><div class="row"><h3>Odovzdanie: Zadanie 2 – AIS</h3><span id="homeZadanie"></span></div><p class="meta">Termín 7. 12. 2026, 23:59</p></div>
+        <div id="homeZadanie"></div>
       </section>
 
       <!-- TICKETY – živé API -->
@@ -200,7 +200,7 @@
       <section class="view" data-view="studium" data-title="Štúdium" data-sub="Témy a zadania" data-tab="studium">
         <div class="tiles">
           <div class="tile" data-go="temy"><div class="ico"><svg class="i"><use href="#i-topic"/></svg></div>Prihlásenie na tému<span>otvorené do 5. 12.</span></div>
-          <div class="tile" data-go="odovzdanie"><div class="ico"><svg class="i"><use href="#i-upload"/></svg></div>Odovzdanie zadaní<span>Zadanie 2 – AIS</span></div>
+          <div class="tile" data-go="odovzdanie"><div class="ico"><svg class="i"><use href="#i-upload"/></svg></div>Odovzdanie zadaní<span id="tOdovzdanie2"></span></div>
         </div>
         <div class="sec">Moja téma</div>
         <div class="card click" data-go="temy" id="mojaTema"></div>
@@ -213,11 +213,19 @@
         <div id="zoznamTem"></div>
       </section>
 
-      <section class="view" data-view="odovzdanie" data-title="Zadanie 2 – AIS" data-back="studium" data-sub="Termín 7. 12. 2026, 23:59" data-tab="studium">
-        <div class="card"><h3>Zadanie</h3><p style="font-size:13px">Odovzdajte SDD balík pre jednu vybranú funkcionalitu (PDF alebo ZIP, max. 50 MB).</p></div>
-        <div class="sec">Tvoje odovzdanie</div>
+      <section class="view" data-view="odovzdanie" data-title="Odovzdanie zadaní" data-back="studium" data-sub="Zimný semester 2026/2027" data-tab="studium">
+        <div class="sec">Otvorené</div>
+        <div id="zadaniaOtvorene"></div>
+        <div class="sec">Uzavreté</div>
+        <div id="zadaniaUzavrete"></div>
+      </section>
+
+      <section class="view" data-view="zadanie" data-title="" data-back="odovzdanie" data-tab="studium">
+        <div class="card"><div class="row"><h3>Zadanie</h3><span id="zBadge"></span></div><p style="font-size:13px" id="zPopis"></p><p class="meta" id="zPravidla"></p></div>
+        <div id="zPredosle"></div>
+        <div class="sec" id="zSekcia">Tvoje odovzdanie</div>
         <input type="file" id="subor" accept=".pdf,.zip" hidden>
-        <div class="drop" id="drop">Pretiahni súbor sem alebo <b>vyber zo zariadenia</b><div class="meta">PDF alebo ZIP</div></div>
+        <div class="drop" id="drop">Pretiahni súbor sem alebo <b>vyber zo zariadenia</b><div class="meta" id="zTypy"></div></div>
         <div id="vybranySubor"></div>
         <label for="poznamka">Poznámka pre vyučujúceho (nepovinné)</label>
         <textarea id="poznamka" placeholder="napr. odkaz na repozitár"></textarea>
@@ -225,12 +233,12 @@
         <div class="err" id="odovzdatErr"></div>
       </section>
 
-      <section class="view" data-view="odovzdane" data-title="Odovzdané" data-back="studium" data-tab="studium">
+      <section class="view" data-view="odovzdane" data-title="Odovzdané" data-back="odovzdanie" data-tab="studium">
         <div class="done"><svg class="i"><use href="#i-check"/></svg></div>
         <h3 style="text-align:center;margin:0 0 4px">Zadanie bolo odovzdané</h3>
         <p class="meta" style="text-align:center;margin-bottom:14px">Potvrdenie ti prišlo aj ako notifikácia.</p>
         <div class="card" id="potvrdenieOdovzdania"></div>
-        <button class="full ghost" data-go="studium">Späť na štúdium</button>
+        <button class="full ghost" data-go="odovzdanie">Späť na zoznam zadaní</button>
       </section>
 
       <!-- REZERVÁCIA -->
@@ -274,7 +282,7 @@
 
 <script>
 const STAV = { podany: "Podaný", v_posudzovani: "V posudzovaní", schvaleny: "Schválený", zamietnuty: "Zamietnutý" };
-const TITLES = { domov: "Domov", spravy: "Správy", studium: "Štúdium", rezervacia: "Rezervácia miestnosti" };
+const TITLES = { domov: "Domov", spravy: "Správy", studium: "Štúdium", rezervacia: "Rezervácia miestnosti", odovzdanie: "Zadania" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const badge = (text, color) => `<span class="badge" style="background:var(--${color})">${esc(text)}</span>`;
@@ -466,17 +474,90 @@ $("zoznamTem").onclick = e => {
 };
 
 /* ---------- ODOVZDANIE ---------- */
-let subor = null;
-const historia = [{ zadanie: "Zadanie 1 – AIS", subor: "zadanie1.pdf", kedy: "4. 11. 21:37", cislo: "2026-1104-0381" }];
+const ZADANIA = [
+  { id: "ais2", nazov: "Zadanie 2 – SDD balík", predmet: "Architektúra informačných systémov", vyucujuci: "Ing. Peter Novák",
+    termin: new Date(2026, 11, 7, 23, 59), popis: "Odovzdajte SDD balík pre jednu vybranú funkcionalitu.", typy: ["pdf", "zip"], maxMB: 50 },
+  { id: "dbs", nazov: "Projekt – fáza 2: fyzický model", predmet: "Databázové systémy", vyucujuci: "Ing. Mária Kováčová",
+    termin: new Date(2026, 11, 10, 12, 0), popis: "Odovzdajte fyzický model databázy a SQL skripty na vytvorenie schémy.", typy: ["pdf", "sql", "zip"], maxMB: 20 },
+  { id: "ais1", nazov: "Zadanie 1 – Layered Viewpoint", predmet: "Architektúra informačných systémov", vyucujuci: "Ing. Peter Novák",
+    termin: new Date(2026, 10, 9, 23, 59), popis: "Odovzdajte model AS IS a TO BE v ArchiMate.", typy: ["pdf"], maxMB: 50 },
+  { id: "psi", nazov: "Domáca úloha 3 – UML", predmet: "Princípy softvérového inžinierstva", vyucujuci: "doc. Ing. Ján Horváth",
+    termin: new Date(2026, 10, 20, 23, 59), popis: "Diagram tried a sekvenčný diagram pre zvolený prípad použitia.", typy: ["pdf"], maxMB: 10 },
+];
+const odovzdania = {
+  ais1: [{ subor: "zadanie1.pdf", velkost: "2,4 MB", kedy: "4. 11. 21:37", cislo: "2026-1104-0381" }],
+  psi:  [{ subor: "uml_du3.pdf", velkost: "860 kB", kedy: "20. 11. 18:05", cislo: "2026-1120-5512" }],
+};
+let subor = null, aktZadanie = null;
 const velkost = b => b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " kB";
+const terminText = d => `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+const otvorene = z => z.termin > new Date();
+const zostavaText = z => {
+  const h = (z.termin - new Date()) / 36e5;
+  if (h < 24) return `zostáva ${Math.max(1, Math.floor(h))} h`;
+  const d = Math.floor(h / 24);
+  return `o ${d} ${d === 1 ? "deň" : d < 5 ? "dni" : "dní"}`;
+};
+function stavZadania(z) {
+  const o = odovzdania[z.id];
+  if (o && o.length) return badge("Odovzdané", "ok");
+  return otvorene(z) ? badge(zostavaText(z), "warn") : badge("Neodovzdané", "zamietnuty");
+}
+function kartaZadania(z) {
+  const o = odovzdania[z.id], posl = o && o[0];
+  return `<div class="card click" data-zadanie="${z.id}">
+    <div class="row"><h3>${esc(z.nazov)}</h3>${stavZadania(z)}</div>
+    <p class="meta">${esc(z.predmet)}</p>
+    <p class="meta">Termín ${terminText(z.termin)}${posl ? ` · odovzdané ${esc(posl.kedy)}${o.length > 1 ? ` (${o.length}. verzia)` : ""}` : ""}</p></div>`;
+}
+function renderOdovzdania() {
+  const otv = ZADANIA.filter(otvorene).sort((a, b) => a.termin - b.termin);
+  const uzav = ZADANIA.filter(z => !otvorene(z)).sort((a, b) => b.termin - a.termin);
+  $("zadaniaOtvorene").innerHTML = otv.length ? otv.map(kartaZadania).join("") : `<div class="empty">Žiadne otvorené odovzdania.</div>`;
+  $("zadaniaUzavrete").innerHTML = uzav.map(kartaZadania).join("");
+  // štúdium: história odovzdaní
+  const hist = ZADANIA.flatMap(z => (odovzdania[z.id] || []).map((h, i) => ({ ...h, z, i })));
+  $("historiaOdovzdani").innerHTML = hist.map(h =>
+    `<div class="card click" data-zadanie="${h.z.id}"><div class="row"><h3>${esc(h.z.nazov)}</h3>${badge(h.i === 0 ? "Odovzdané" : "Staršia verzia", h.i === 0 ? "ok" : "grey")}</div><p class="meta">${esc(h.subor)} · ${esc(h.kedy)} · č. ${esc(h.cislo)}</p></div>`).join("");
+  // domov + dlaždice
+  const chyba = otv.filter(z => !(odovzdania[z.id] || []).length);
+  const naj = chyba[0];
+  $("homeZadanie").innerHTML = naj ? `<div class="card click" data-zadanie="${naj.id}"><div class="row"><h3>Odovzdanie: ${esc(naj.nazov)}</h3>${stavZadania(naj)}</div><p class="meta">${esc(naj.predmet)} · termín ${terminText(naj.termin)}</p></div>` : "";
+  const t = chyba.length ? `${chyba.length} ${chyba.length === 1 ? "čaká" : "čakajú"} na odovzdanie` : "všetko odovzdané";
+  $("tOdovzdanie").textContent = t; $("tOdovzdanie2").textContent = t;
+}
+function otvorZadanie(id) {
+  const z = ZADANIA.find(x => x.id === id); if (!z) return;
+  aktZadanie = z; subor = null; $("subor").value = ""; $("poznamka").value = ""; showErr("odovzdatErr", ""); renderSubor();
+  const v = document.querySelector('.view[data-view="zadanie"]');
+  v.dataset.title = z.nazov; v.dataset.sub = `${z.predmet} · termín ${terminText(z.termin)}`;
+  $("zBadge").innerHTML = stavZadania(z);
+  $("zPopis").textContent = z.popis;
+  $("zPravidla").textContent = `Povolené: ${z.typy.map(t => t.toUpperCase()).join(", ")} · max. ${z.maxMB} MB · vyučujúci ${z.vyucujuci}`;
+  $("zTypy").textContent = z.typy.map(t => t.toUpperCase()).join(", ") + `, max. ${z.maxMB} MB`;
+  $("subor").accept = z.typy.map(t => "." + t).join(",");
+  const o = odovzdania[z.id] || [];
+  $("zPredosle").innerHTML = o.length ? `<div class="sec">Odovzdané verzie</div>` + o.map((h, i) =>
+    `<div class="file"><svg class="i" style="color:var(--accent)"><use href="#i-file"/></svg><div><b style="font-size:14px">${esc(h.subor)}</b><div class="meta">${esc(h.velkost || "")} · ${esc(h.kedy)} · č. ${esc(h.cislo)}</div></div>${i === 0 ? `<span style="margin-left:auto">${badge("Aktuálna", "ok")}</span>` : ""}</div>`).join("") : "";
+  const otv = otvorene(z);
+  $("zSekcia").textContent = otv ? (o.length ? "Odovzdať novú verziu" : "Tvoje odovzdanie") : "Odovzdávanie je uzavreté";
+  ["drop", "vybranySubor", "poznamka", "odovzdat"].forEach(i => $(i).style.display = otv ? "" : "none");
+  document.querySelector('label[for="poznamka"]').style.display = otv ? "" : "none";
+  $("odovzdat").textContent = o.length ? "Odovzdať novú verziu" : "Odovzdať";
+  go("zadanie");
+}
+document.addEventListener("click", e => {
+  const k = e.target.closest("[data-zadanie]"); if (k) otvorZadanie(k.dataset.zadanie);
+});
 function renderSubor() {
   $("vybranySubor").innerHTML = subor ? `<div class="file"><svg class="i" style="color:var(--accent)"><use href="#i-file"/></svg>
     <div><b style="font-size:14px">${esc(subor.name)}</b><div class="meta">${velkost(subor.size)}</div></div><span class="x" id="zmazSubor">Odstrániť</span></div>` : "";
 }
 function vyberSubor(f) {
-  if (!f) return;
-  if (!/\.(pdf|zip)$/i.test(f.name)) return showErr("odovzdatErr", "Povolené sú iba súbory PDF alebo ZIP.");
-  if (f.size > 50 * 1048576) return showErr("odovzdatErr", "Súbor je väčší ako 50 MB.");
+  if (!f || !aktZadanie) return;
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  if (!aktZadanie.typy.includes(ext)) return showErr("odovzdatErr", `Povolené sú iba súbory ${aktZadanie.typy.map(t => t.toUpperCase()).join(", ")}.`);
+  if (f.size > aktZadanie.maxMB * 1048576) return showErr("odovzdatErr", `Súbor je väčší ako ${aktZadanie.maxMB} MB.`);
   showErr("odovzdatErr", ""); subor = f; renderSubor();
 }
 $("drop").onclick = () => $("subor").click();
@@ -486,29 +567,26 @@ $("drop").ondragleave = () => $("drop").style.borderColor = "";
 $("drop").ondrop = e => { e.preventDefault(); $("drop").style.borderColor = ""; vyberSubor(e.dataTransfer.files[0]); };
 $("vybranySubor").onclick = e => { if (e.target.id === "zmazSubor") { subor = null; $("subor").value = ""; renderSubor(); } };
 $("odovzdat").onclick = () => {
+  const z = aktZadanie;
+  if (!z || !otvorene(z)) return showErr("odovzdatErr", "Termín odovzdania uplynul.");
   if (!subor) return showErr("odovzdatErr", "Najprv vyber súbor na odovzdanie.");
   const d = new Date();
   const cislo = `2026-${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(Math.random() * 9000) + 1000}`;
-  const zaznam = { zadanie: "Zadanie 2 – AIS", subor: subor.name, velkost: velkost(subor.size),
+  const zaznam = { subor: subor.name, velkost: velkost(subor.size),
     kedy: d.toLocaleString("sk-SK", {day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}), cislo };
-  historia.unshift(zaznam);
+  (odovzdania[z.id] = odovzdania[z.id] || []).unshift(zaznam);
+  const verzia = odovzdania[z.id].length;
   $("potvrdenieOdovzdania").innerHTML = `
-    <div class="kv"><span>Zadanie</span><b>${esc(zaznam.zadanie)}</b></div>
+    <div class="kv"><span>Zadanie</span><b>${esc(z.nazov)}</b></div>
+    <div class="kv"><span>Predmet</span><b>${esc(z.predmet)}</b></div>
     <div class="kv"><span>Súbor</span><b>${esc(zaznam.subor)} (${zaznam.velkost})</b></div>
+    <div class="kv"><span>Verzia</span><b>${verzia}.</b></div>
     <div class="kv"><span>Odovzdané</span><b>${esc(zaznam.kedy)}</b></div>
     <div class="kv"><span>Číslo potvrdenia</span><b>${cislo}</b></div>`;
   subor = null; $("subor").value = ""; $("poznamka").value = ""; renderSubor(); renderOdovzdania();
-  pridajNotif(`Odovzdanie potvrdené: Zadanie 2 – AIS (${cislo})`);
+  pridajNotif(`Odovzdanie potvrdené: ${z.nazov} (${cislo})`);
   go("odovzdane");
 };
-function renderOdovzdania() {
-  $("historiaOdovzdani").innerHTML = historia.map(h =>
-    `<div class="card"><div class="row"><h3>${esc(h.zadanie)}</h3>${badge("Odovzdané", "ok")}</div><p class="meta">${esc(h.subor)} · ${esc(h.kedy)} · č. ${esc(h.cislo)}</p></div>`).join("");
-  const z2 = historia.some(h => h.zadanie === "Zadanie 2 – AIS");
-  const zostava = Math.max(0, Math.ceil((new Date(2026, 11, 7, 23, 59) - new Date()) / 864e5));
-  $("homeZadanie").innerHTML = z2 ? badge("Odovzdané", "ok") : badge(zostava ? `o ${zostava} ${zostava === 1 ? "deň" : zostava < 5 ? "dni" : "dní"}` : "dnes", "warn");
-  $("tOdovzdanie").textContent = z2 ? "všetko odovzdané" : "1 termín tento týždeň";
-}
 
 /* ---------- REZERVÁCIA ---------- */
 const MIESTNOSTI = [
@@ -636,7 +714,7 @@ renderKonverzacie(); renderTemy(); renderOdovzdania(); renderSloty(); renderReze
 let start = location.hash.slice(1) || "domov";
 try { if (!location.hash) start = sessionStorage.getItem("view") || "domov"; } catch (e) {}
 if (start === "chat" && location.hash) { aktualnyChat = { id: "pn", ...vyucujuci("pn") }; konv.pn.neprecitane = 0; renderChat(); renderKonverzacie(); }
-else if (["chat", "odovzdane", "rezervovane", "novaSprava"].includes(start)) start = "domov";
+else if (["chat", "odovzdane", "rezervovane", "novaSprava", "zadanie"].includes(start)) start = start === "zadanie" ? "odovzdanie" : "domov";
 go(start);
 refresh();
 setInterval(refresh, 2500);
