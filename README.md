@@ -39,8 +39,8 @@ Výsledok overenia: [reports/2026-11-21-VERIFY_CHANGE-R-002.md](reports/2026-11-
 .venv/bin/python demo.py
 ```
 
-Otvor **http://127.0.0.1:8000/** – webová ukážka študenta v aplikácii Moje štúdium (podá ticket, vidí jeho stav
-a notifikácie). Prevzatie a rozhodnutie posudzovateľa sa robí cez Swagger nižšie. Stránka `demo_ui/index.html`
+Otvor **http://127.0.0.1:8000/** – webová ukážka aplikácie Moje štúdium. Tickety sú napojené na API (podanie, stav
+a notifikácie); správy, témy, odovzdanie zadaní a rezervácie sú klikateľné obrazovky s mock dátami. Prevzatie a rozhodnutie posudzovateľa sa robí cez Swagger nižšie. Stránka `demo_ui/index.html`
 volá iba operácie schváleného contractu.
 
 Swagger: http://127.0.0.1:8000/docs. Pri operácii klikni *Try it out* a do poľa `authorization` napíš
