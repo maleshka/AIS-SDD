@@ -45,3 +45,61 @@ lifecycles:
       - description: "akýkoľvek prechod zo stavu schvaleny alebo zamietnuty"
         rule: "BR-001"
         scenarios: ["SC-002-07"]
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - data_object: DO-RezervaciaMiestnosti
+    states:
+    - id: potvrdena
+      name: Potvrdená
+      final: false
+    - id: zrusena
+      name: Zrušená
+      final: true
+    initial_state: potvrdena
+    transitions:
+    - from: null
+      to: potvrdena
+      by: ROLE-Ziadatel
+      rules:
+      - BR-019
+      - BR-020
+      - BR-021
+      - BR-022
+      scenarios:
+      - SC-005-01
+    - from: potvrdena
+      to: zrusena
+      by: ROLE-Ziadatel (iba vlastná)
+      rules:
+      - BR-023
+      scenarios:
+      - SC-005-06
+    note: Zrušená rezervácia uvoľní čas a študentovi sa už nezobrazuje.
+    status: approved
+  - data_object: DO-ZaznamOOdovzdani
+    states:
+    - id: aktualna
+      name: Aktuálna verzia
+      final: false
+    - id: predchadzajuca
+      name: Predchádzajúca verzia
+      final: true
+    initial_state: aktualna
+    transitions:
+    - from: null
+      to: aktualna
+      by: ROLE-RiesitelZadania
+      rules:
+      - BR-014
+      - BR-015
+      - BR-017
+      scenarios:
+      - SC-004-01
+    - from: aktualna
+      to: predchadzajuca
+      trigger: nové odovzdanie do toho istého miesta
+      rules:
+      - BR-016
+      scenarios:
+      - SC-004-05
+    status: approved

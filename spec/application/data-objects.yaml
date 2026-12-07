@@ -35,3 +35,80 @@ data_objects:
       - "identifikátor ticketu"
       - "nový stav ticketu"
     status: "approved"
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: DO-Sprava
+    name: Správa
+    meaning: Správa v konverzácii medzi študentom a vyučujúcim.
+    owner_component: AC-UIS
+    realized_by_artifact: ART-DatabazaUIS
+    sensitive_data: true
+    information:
+    - odosielateľ
+    - príjemca
+    - text
+    - čas odoslania
+    status: approved
+  - id: DO-Tema
+    name: Téma
+    meaning: Téma bakalárskeho projektu alebo zadania, na ktorú sa študent prihlasuje.
+    owner_component: AC-UIS
+    realized_by_artifact: ART-DatabazaUIS
+    sensitive_data: false
+    information:
+    - názov
+    - popis
+    - vedúci
+    - kapacita
+    - prihlásení študenti
+    - termín prihlasovania
+    status: approved
+  - id: DO-OdovzdanySubor
+    name: Odovzdaný súbor
+    meaning: Riešenie zadania odovzdané študentom do miesta odovzdania; skladá sa zo záznamu a prílohy.
+    owner_component: AC-UIS
+    composed_of:
+    - DO-ZaznamOOdovzdani
+    - DO-Priloha
+    sensitive_data: true
+    status: approved
+  - id: DO-ZaznamOOdovzdani
+    name: Záznam o odovzdaní
+    meaning: Kto, kedy a do ktorého miesta odovzdal, číslo potvrdenia, verzia a či je aktuálna.
+    owner_component: AC-UIS
+    realized_by_artifact: ART-DatabazaUIS
+    information:
+    - miesto odovzdania
+    - študent
+    - číslo potvrdenia
+    - verzia
+    - aktuálna
+    - čas odovzdania
+    - poznámka
+    status: approved
+  - id: DO-Priloha
+    name: Príloha
+    meaning: Samotný odovzdaný súbor.
+    owner_component: AC-UIS
+    realized_by_artifact: ART-DokumentovyServerUIS
+    information:
+    - názov súboru
+    - veľkosť
+    - obsah
+    status: approved
+  - id: DO-RezervaciaMiestnosti
+    name: Rezervácia miestnosti (Workzone)
+    meaning: Rezervácia miestnosti na konkrétny deň a hodiny pre určitý počet osôb.
+    owner_component: AC-Workzone
+    realized_by_artifact: ART-DatabazaWorkzone
+    sensitive_data: false
+    information:
+    - miestnosť
+    - študent
+    - dátum
+    - od
+    - do
+    - počet osôb
+    - stav
+    lifecycle: spec/application/lifecycles.yaml#DO-RezervaciaMiestnosti
+    status: approved

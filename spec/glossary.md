@@ -1,4 +1,4 @@
-# Glossary – Moje štúdium extension (výrez R-002)
+# Glossary – Moje štúdium extension (R-001 až R-005)
 
 Každý pojem má jednu definíciu. Glossary neobsahuje názvy tried, tabuliek ani endpointov.
 
@@ -63,3 +63,52 @@ Existujúca backendová časť riešenia, cez ktorú aplikácia Moje štúdium p
 Univerzitný informačný systém – externý systém, nie súčasť riešenia R-002. Ticket sa v UIS neukladá.
 
 - IDs: AC-UIS
+
+## Konverzácia
+
+Výmena správ medzi jedným študentom a jedným vyučujúcim. Vidia ju iba jej dvaja účastníci (BR-010).
+
+- IDs: BP-VymenaSprav, DO-Sprava (master UIS)
+
+## Účastník komunikácie
+
+Rola študenta alebo vyučujúceho, ktorý v konverzácii píše a číta správy.
+
+- IDs: ROLE-UcastnikKomunikacie (plní ju ACT-Student a ACT-PedagogickyZbor)
+
+## Téma
+
+Téma bakalárskeho projektu alebo zadania s kapacitou a termínom prihlasovania. Študent je prihlásený najviac na jednu tému (BR-011).
+
+- IDs: BO-Tema, DO-Tema (master UIS)
+
+## Riešiteľ zadania
+
+Rola študenta, ktorý sa prihlasuje na tému a odovzdáva riešenie.
+
+- IDs: ROLE-RiesitelZadania (plní ju ACT-Student)
+
+## Miesto odovzdania
+
+Miesto v UIS, do ktorého študent do termínu odovzdáva riešenie; určuje povolené typy a maximálnu veľkosť súboru (BR-014, BR-015).
+
+- IDs: BE-OtvorenieMiestaOdovzdania
+
+## Odovzdanie a verzia
+
+Jedno prijaté odovzdanie súboru do miesta odovzdania. Posledné je **aktuálna verzia**, staršie ostávajú zachované (BR-016). Každé má číslo potvrdenia (BR-017).
+
+- IDs: BO-OdovzdanySubor, DO-ZaznamOOdovzdani, DO-Priloha, REP-PotvrdenieOOdovzdani
+
+## Rezervácia miestnosti
+
+Rezervácia miestnosti vo Workzone na 1–3 celé hodiny v čase 8:00–20:00 pre určitý počet osôb. Stavy: **Potvrdená**, **Zrušená**.
+
+- IDs: BO-Rezervacia, DO-RezervaciaMiestnosti (master Workzone)
+
+## Workzone
+
+Rezervačný systém miestností FIIT STU; master rezervácií. Mobilná brána doň zapisuje cez adaptér (ADR-005).
+
+- IDs: AC-Workzone, ART-DatabazaWorkzone
+

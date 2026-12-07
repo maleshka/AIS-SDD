@@ -9,13 +9,18 @@ application_components:
       Backend riešenia: sprístupňuje služby aplikácii Moje štúdium cez API brány. Pre R-002 eviduje tickety
       (AF-EvidenciaTicketov), vynucuje pravidlá ich vybavovania a odosiela notifikácie o ich stave.
     provides_interfaces: ["AIF-APIBrany"]
-    provides_services: ["AS-SpravaTicketov", "AS-Notifikacie"]
-    functions: ["AF-EvidenciaTicketov", "AF-OdosielanieNotifikacii", "AF-IntegraciaUIS"]
+    provides_services: ["AS-SpravaTicketov", "AS-Notifikacie", "AS-ManazmentSprav", "AS-Temy", "AS-OdovzdanieZadani", "AS-RezervaciaMiestnosti"]  # 0.4.0: ADR-005
+    functions: ["AF-EvidenciaTicketov", "AF-OdosielanieNotifikacii", "AF-IntegraciaUIS", "AF-AgregaciaSpravATerminov"]
     uses_technology_services: ["TS-HostingMobilnejBrany", "TS-NotifikacnaSluzba"]
     owns_data_objects: ["DO-Ticket"]
     allowed_dependencies:
       - target: "TS-NotifikacnaSluzba"
         reason: "doručenie notifikácie o stave ticketu (AS-Notifikacie)"
+      - target: "AC-UIS"
+        via_interface: "AIF-APIUIS"
+        reason: "0.4.0: čítanie a zápis správ, tém a odovzdaní – master UIS (ADR-005)"
+      - target: "AC-Workzone"
+        reason: "0.4.0: miestnosti a zápis rezervácií – master Workzone (ADR-005)"
     not_allowed_for_r002:
       - target: "AC-UIS"
         reason: "ticket sa v UIS neukladá (GAP-004: ukladá sa v databáze mobilnej brány); identitu poskytuje existujúce prihlásenie"
@@ -27,7 +32,7 @@ application_components:
     name: "Moje štúdium"
     responsibility: "Mobilná aplikácia študenta; zobrazuje dáta a služby, nevykonáva biznis logiku (PRI-002)."
     realizes_business_interface: "BI-MobilnaAplikacia"
-    contains_components: ["AC-ManazmentTicketov"]
+    contains_components: ["AC-ManazmentTicketov", "AC-ManazmentSprav", "AC-ManazmentPrihlasovaniaNaTemy", "AC-ManazmentOdovzdaniaZadani", "AC-ManazmentRezervacii"]
     uses_interfaces: ["AIF-APIBrany"]
     status: "approved"
 
@@ -48,7 +53,79 @@ application_components:
     decision: "ADR-001"
     realization_in_this_slice: "not implemented – candidate code rieši iba backend (AC-MobilnaBrana)"
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: AC-ManazmentSprav
+    name: Manažment správ
+    responsibility: Klientský modul aplikácie Moje štúdium pre Manažment správ; dáta číta a mení iba cez API brány (PRI-002).
+    part_of: AC-MojeStudium
+    uses_services:
+    - AS-ManazmentSprav
+    owns_data_objects: []
+    allowed_dependencies:
+    - target: AC-MobilnaBrana
+      via_interface: AIF-APIBrany
+      reason: jediný povolený prístup (PRI-002, ADR-005)
+    requirements:
+    - R-001
+    status: approved
+    decision: ADR-005
+    realization_in_this_slice: prototyp demo_ui/index.html; candidate code rieši backend (AC-MobilnaBrana)
+  - id: AC-ManazmentPrihlasovaniaNaTemy
+    name: Manažment prihlasovania na témy
+    responsibility: Klientský modul aplikácie Moje štúdium pre Témy; dáta číta a mení iba cez API brány (PRI-002).
+    part_of: AC-MojeStudium
+    uses_services:
+    - AS-Temy
+    owns_data_objects: []
+    allowed_dependencies:
+    - target: AC-MobilnaBrana
+      via_interface: AIF-APIBrany
+      reason: jediný povolený prístup (PRI-002, ADR-005)
+    requirements:
+    - R-003
+    status: approved
+    decision: ADR-005
+    realization_in_this_slice: prototyp demo_ui/index.html; candidate code rieši backend (AC-MobilnaBrana)
+  - id: AC-ManazmentOdovzdaniaZadani
+    name: Manažment odovzdania zadaní
+    responsibility: Klientský modul aplikácie Moje štúdium pre Odovzdanie zadaní; dáta číta a mení iba cez API brány (PRI-002).
+    part_of: AC-MojeStudium
+    uses_services:
+    - AS-OdovzdanieZadani
+    owns_data_objects: []
+    allowed_dependencies:
+    - target: AC-MobilnaBrana
+      via_interface: AIF-APIBrany
+      reason: jediný povolený prístup (PRI-002, ADR-005)
+    requirements:
+    - R-004
+    status: approved
+    decision: ADR-005
+    realization_in_this_slice: prototyp demo_ui/index.html; candidate code rieši backend (AC-MobilnaBrana)
+  - id: AC-ManazmentRezervacii
+    name: Manažment rezervácií
+    responsibility: Klientský modul aplikácie Moje štúdium pre Rezervácia miestnosti; dáta číta a mení iba cez API brány (PRI-002).
+    part_of: AC-MojeStudium
+    uses_services:
+    - AS-RezervaciaMiestnosti
+    owns_data_objects: []
+    allowed_dependencies:
+    - target: AC-MobilnaBrana
+      via_interface: AIF-APIBrany
+      reason: jediný povolený prístup (PRI-002, ADR-005)
+    requirements:
+    - R-005
+    status: approved
+    decision: ADR-005
+    realization_in_this_slice: prototyp demo_ui/index.html; candidate code rieši backend (AC-MobilnaBrana)
+
 external_components:
   - id: "AC-UIS"
     name: "UIS"
     role_for_r002: "nepoužíva sa"
+    role_for_0_4_0: "master DO-Sprava, DO-Tema, DO-ZaznamOOdovzdani, DO-Priloha; brána volá cez adaptér IntegraciaUIS (ADR-005)"
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: AC-Workzone
+    name: Workzone
+    role_for_0_4_0: master DO-RezervaciaMiestnosti; brána volá cez adaptér IntegraciaWorkzone (ADR-005)

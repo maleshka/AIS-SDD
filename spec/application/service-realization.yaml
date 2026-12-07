@@ -13,6 +13,52 @@ service_realization:
       - "AC-MobilnaBrana"       # rozhodnutie Q-01, ADR-001
     requirements: ["R-002"]
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - business_service: BS-PosielanieSprav
+    used_by_roles:
+    - ROLE-UcastnikKomunikacie
+    realized_by_business_processes:
+    - BP-VymenaSprav
+    supported_by_application_services:
+    - AS-ManazmentSprav
+    provided_by_components:
+    - AC-MobilnaBrana
+    requirements:
+    - R-001
+  - business_service: BS-PrihlasovanieNaTemy
+    used_by_roles:
+    - ROLE-RiesitelZadania
+    realized_by_business_processes:
+    - BP-PrihlasenieNaTemu
+    supported_by_application_services:
+    - AS-Temy
+    provided_by_components:
+    - AC-MobilnaBrana
+    requirements:
+    - R-003
+  - business_service: BS-OdovzdanieZadani
+    used_by_roles:
+    - ROLE-RiesitelZadania
+    realized_by_business_processes:
+    - BP-OdovzdanieZadania
+    supported_by_application_services:
+    - AS-OdovzdanieZadani
+    provided_by_components:
+    - AC-MobilnaBrana
+    requirements:
+    - R-004
+  - business_service: BS-RezervovanieMiestnosti
+    used_by_roles:
+    - ROLE-Ziadatel
+    realized_by_business_processes:
+    - BP-RezervaciaMiestnosti
+    supported_by_application_services:
+    - AS-RezervaciaMiestnosti
+    provided_by_components:
+    - AC-MobilnaBrana
+    requirements:
+    - R-005
+
 application_services:
   - id: "AS-SpravaTicketov"
     name: "Správa ticketov"
@@ -46,3 +92,49 @@ application_services:
     requirements: ["R-002"]
     related_gap: "GAP-003"
     status: "approved"
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: AS-ManazmentSprav
+    name: Manažment správ
+    serves_business_processes:
+    - BP-VymenaSprav
+    realized_by:
+    - element: AF-AgregaciaSpravATerminov
+      assigned_to: AC-MobilnaBrana
+    - element: AC-ManazmentSprav
+      note: klientská časť služby (Q-24)
+    accessed_via: AIF-APIBrany
+    contract: API-Spravy
+  - id: AS-Temy
+    name: Témy
+    serves_business_processes:
+    - BP-PrihlasenieNaTemu
+    realized_by:
+    - element: AF-IntegraciaUIS
+      assigned_to: AC-MobilnaBrana
+    - element: AC-ManazmentPrihlasovaniaNaTemy
+      note: klientská časť služby (Q-24)
+    accessed_via: AIF-APIBrany
+    contract: API-Temy
+  - id: AS-OdovzdanieZadani
+    name: Odovzdanie zadaní
+    serves_business_processes:
+    - BP-OdovzdanieZadania
+    realized_by:
+    - element: AF-IntegraciaUIS
+      assigned_to: AC-MobilnaBrana
+    - element: AC-ManazmentOdovzdaniaZadani
+      note: klientská časť služby (Q-24)
+    accessed_via: AIF-APIBrany
+    contract: API-Odovzdanie
+  - id: AS-RezervaciaMiestnosti
+    name: Rezervácia miestnosti
+    serves_business_processes:
+    - BP-RezervaciaMiestnosti
+    realized_by:
+    - element: AC-MobilnaBrana
+      note: zápis do Workzone bez pomenovanej funkcie v modeli (MF-05)
+    - element: AC-ManazmentRezervacii
+      note: klientská časť služby (Q-24)
+    accessed_via: AIF-APIBrany
+    contract: API-Rezervacie

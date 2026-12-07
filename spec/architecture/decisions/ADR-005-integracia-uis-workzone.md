@@ -1,9 +1,9 @@
 # ADR-005 Poskytovateľ služieb správ, tém, odovzdania a rezervácií a integrácia s UIS a Workzone
 
 ## Status
-Proposed
+Accepted
 
-> Návrh pripravila AI (Claude) v PREPARE_SPEC 0.4.0, 2026-12-07. Stav Accepted / Rejected nastaví človek.
+> Návrh pripravila AI (Claude) v PREPARE_SPEC 0.4.0. Stav Accepted zapísaný na pokyn Anna-Mariia Malesh, 2026-12-07 (schválenie specification 0.4.0).
 
 ## Context
 Specification 0.4.0 rozširuje SDD z R-002 na R-001 Správy, R-003 Témy, R-004 Odovzdanie zadaní a R-005 Rezervácia
@@ -30,8 +30,9 @@ miestnosti (rozhodnutie Q-21).
 3. **Moduly volajú UIS a Workzone priamo.** Odporuje PRI-002 a dokumentácii (kap. 2.4.2).
 
 ## Decision
-**Možnosť 1.** Rozhodla Anna-Mariia Malesh 2026-12-07 (Q-22: „Adaptér + testovacia náhrada“). Hranica služieb
-(Q-24) a správanie pri chybe (Q-26, Q-27) navrhuje AI a potvrdí ich človek pri schválení specification 0.4.0.
+**Možnosť 1.** Rozhodla Anna-Mariia Malesh 2026-12-07 (Q-22: „Adaptér + testovacia náhrada“). Hranicu služieb
+(Q-24) a správanie pri chybe (Q-26, Q-27) navrhla AI a potvrdila ich Anna-Mariia Malesh 2026-12-07 pri schválení
+specification 0.4.0.
 
 - **Hranica (Q-24).** AC-MobilnaBrana poskytuje AS-ManazmentSprav, AS-Temy, AS-OdovzdanieZadani a
   AS-RezervaciaMiestnosti cez AIF-APIBrany. Klientské moduly ich iba používajú. Analogicky ADR-001 sa nemení model,

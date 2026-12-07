@@ -5,10 +5,10 @@
 actors:
   - id: "ACT-Student"
     name: "Študent"
-    plays_roles: ["ROLE-Ziadatel"]
+    plays_roles: ["ROLE-Ziadatel", "ROLE-UcastnikKomunikacie", "ROLE-RiesitelZadania"]
   - id: "ACT-PedagogickyZbor"
     name: "Pedagogický zbor"
-    plays_roles: ["ROLE-Posudzovatel"]
+    plays_roles: ["ROLE-Posudzovatel", "ROLE-UcastnikKomunikacie"]
   - id: "ACT-ZamestnanecSO"
     name: "Zamestnanec študijného oddelenia"
     plays_roles: ["ROLE-Posudzovatel"]
@@ -22,10 +22,36 @@ actors_roles:
     responsibility: "Prevezme ticket, posúdi ho a rozhodne (schváli / zamietne)."
     note: "Rozhoduje cez API mobilnej brány; klient pre posudzovateľa je mimo rozsahu (Q-02)."
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: ROLE-UcastnikKomunikacie
+    name: Účastník komunikácie
+    responsibility: Píše a číta správy v konverzácii študent – vyučujúci.
+  - id: ROLE-RiesitelZadania
+    name: Riešiteľ zadania
+    responsibility: Prihlási sa na tému a odovzdáva riešenie zadania.
+
 business_events:
   - id: "BE-PoziadavkaStudenta"
     name: "Študent má požiadavku alebo problém"
     triggers: ["BP-VytvorenieTicketu"]
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: BE-PotrebaKomunikacie
+    name: Potreba obojstrannej komunikácie
+    triggers:
+    - BP-VymenaSprav
+  - id: BE-ZverejnenieTem
+    name: Zverejnenie tém
+    triggers:
+    - BP-PrihlasenieNaTemu
+  - id: BE-OtvorenieMiestaOdovzdania
+    name: Otvorenie miesta odovzdania
+    triggers:
+    - BP-OdovzdanieZadania
+  - id: BE-PotrebaPracovnehoMiesta
+    name: Potreba pracovného miesta
+    triggers:
+    - BP-RezervaciaMiestnosti
 
 processes:
   - id: "BP-VybavovanieTicketu"
@@ -73,6 +99,51 @@ processes:
     plateau: "PL-ASIS"
     note: "AS-IS: e-mail alebo osobná návšteva, bez evidencie; stav požiadavky študent nevidí."
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: BP-VymenaSprav
+    name: Výmena správ
+    type: Business Interaction
+    performed_by:
+    - ROLE-UcastnikKomunikacie
+    realizes: BS-PosielanieSprav
+    accesses:
+    - BO-Sprava
+    main_flow:
+    - Študent vyberie vyučujúceho a napíše správu; správa sa uloží v UIS.
+    - Vyučujúci správu prečíta a odpovie; študent vidí odpoveď v tej istej konverzácii.
+    alternatives:
+    - Študent použije E-mail v UIS, Webmail, MS Teams alebo Discord – ostávajú v prevádzke.
+  - id: BP-PrihlasenieNaTemu
+    name: Prihlásenie na tému
+    performed_by:
+    - ROLE-RiesitelZadania
+    realizes: BS-PrihlasovanieNaTemy
+    accesses:
+    - BO-Tema
+    main_flow:
+    - Študent si prezrie zverejnené témy s kapacitou a obsadenosťou.
+    - Študent sa prihlási na voľnú tému; do termínu ju môže zmeniť alebo sa odhlásiť.
+  - id: BP-OdovzdanieZadania
+    name: Odovzdanie zadania
+    performed_by:
+    - ROLE-RiesitelZadania
+    realizes: BS-OdovzdanieZadani
+    accesses:
+    - BO-OdovzdanySubor
+    main_flow:
+    - Študent si zobrazí otvorené miesta odovzdania s termínom a povolenými súbormi.
+    - Študent odovzdá súbor a dostane potvrdenie s číslom; do termínu môže odovzdať novú verziu.
+  - id: BP-RezervaciaMiestnosti
+    name: Rezervácia miestnosti
+    performed_by:
+    - ROLE-Ziadatel
+    realizes: BS-RezervovanieMiestnosti
+    accesses:
+    - BO-Rezervacia
+    main_flow:
+    - Študent vyberie deň, miestnosť a voľné hodiny a zadá počet osôb.
+    - Rezervácia sa zapíše do Workzone a je potvrdená; študent ju môže zrušiť.
+
 business_services:
   - id: "BS-VybavovanieTicketov"
     name: "Vybavovanie ticketov"
@@ -82,8 +153,66 @@ business_services:
     business_interface: "BI-MobilnaAplikacia"
     part_of_product: "PRD-MojeStudiumExtension"
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: BS-PosielanieSprav
+    name: Posielanie správ
+    used_by_roles:
+    - ROLE-UcastnikKomunikacie
+    realized_by:
+    - BP-VymenaSprav
+    realizes_requirements:
+    - R-001
+    business_interface: BI-MobilnaAplikacia
+    part_of_product: PRD-MojeStudiumExtension
+  - id: BS-PrihlasovanieNaTemy
+    name: Prihlasovanie na témy
+    used_by_roles:
+    - ROLE-RiesitelZadania
+    realized_by:
+    - BP-PrihlasenieNaTemu
+    realizes_requirements:
+    - R-003
+    business_interface: BI-MobilnaAplikacia
+    part_of_product: PRD-MojeStudiumExtension
+  - id: BS-OdovzdanieZadani
+    name: Odovzdanie zadaní
+    used_by_roles:
+    - ROLE-RiesitelZadania
+    realized_by:
+    - BP-OdovzdanieZadania
+    realizes_requirements:
+    - R-004
+    business_interface: BI-MobilnaAplikacia
+    part_of_product: PRD-MojeStudiumExtension
+  - id: BS-RezervovanieMiestnosti
+    name: Rezervovanie miestnosti
+    used_by_roles:
+    - ROLE-Ziadatel
+    realized_by:
+    - BP-RezervaciaMiestnosti
+    realizes_requirements:
+    - R-005
+    business_interface: BI-MobilnaAplikacia
+    part_of_product: PRD-MojeStudiumExtension
+
 business_objects:
   - id: "BO-Ticket"
     name: "Ticket"
     meaning: "MEA-Ticket – žiadosť študenta, o ktorej rozhoduje vyučujúci alebo študijné oddelenie."
     representations: ["REP-NotifikaciaStavuTicketu"]
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: BO-Sprava
+    name: Správa
+    data_object: DO-Sprava
+  - id: BO-Tema
+    name: Téma
+    data_object: DO-Tema
+  - id: BO-OdovzdanySubor
+    name: Odovzdaný súbor
+    data_object: DO-OdovzdanySubor
+    representations:
+    - REP-PotvrdenieOOdovzdani
+  - id: BO-Rezervacia
+    name: Rezervácia
+    data_object: DO-RezervaciaMiestnosti

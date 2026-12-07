@@ -106,6 +106,55 @@ elements:
   - { id: "IE-002", type: "Implementation Event", name: "Release MVP" }
   - { id: "IE-003", type: "Implementation Event", name: "Spustenie v2.0" }
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - { id: ASM-001, type: Assessment, name: Študent nemôže písať správy vyučujúcim }
+  - { id: ASM-002, type: Assessment, name: Študent nemôže odovzdať zadanie v aplikácii }
+  - { id: ASM-004, type: Assessment, name: Študent sa nemôže prihlásiť na tému/zadanie }
+  - { id: ASM-005, type: Assessment, name: Študent si nemôže rezervovať miestnosť }
+  - { id: OUT-001, type: Outcome, name: Študent dokáže komunikovať s vyučujúcimi priamo v aplikácii }
+  - { id: ROLE-UcastnikKomunikacie, type: Business Role, name: Účastník komunikácie }
+  - { id: ROLE-RiesitelZadania, type: Business Role, name: Riešiteľ zadania }
+  - { id: BE-PotrebaKomunikacie, type: Business Event, name: Potreba obojstrannej komunikácie }
+  - { id: BE-ZverejnenieTem, type: Business Event, name: Zverejnenie tém }
+  - { id: BE-OtvorenieMiestaOdovzdania, type: Business Event, name: Otvorenie miesta odovzdania }
+  - { id: BE-PotrebaPracovnehoMiesta, type: Business Event, name: Potreba pracovného miesta }
+  - { id: BP-VymenaSprav, type: Business Interaction, name: Výmena správ }
+  - { id: BP-PrihlasenieNaTemu, type: Business Process, name: Prihlásenie na tému }
+  - { id: BP-OdovzdanieZadania, type: Business Process, name: Odovzdanie zadania }
+  - { id: BP-RezervaciaMiestnosti, type: Business Process, name: Rezervácia miestnosti }
+  - { id: BS-PosielanieSprav, type: Business Service, name: Posielanie správ }
+  - { id: BS-PrihlasovanieNaTemy, type: Business Service, name: Prihlasovanie na témy }
+  - { id: BS-OdovzdanieZadani, type: Business Service, name: Odovzdanie zadaní }
+  - { id: BS-RezervovanieMiestnosti, type: Business Service, name: Rezervovanie miestnosti }
+  - { id: BO-Sprava, type: Business Object, name: Správa }
+  - { id: BO-Tema, type: Business Object, name: Téma }
+  - { id: BO-OdovzdanySubor, type: Business Object, name: Odovzdaný súbor }
+  - { id: BO-Rezervacia, type: Business Object, name: Rezervácia }
+  - { id: REP-PotvrdenieOOdovzdani, type: Representation, name: Potvrdenie o odovzdaní }
+  - { id: AC-ManazmentSprav, type: Application Component, name: Manažment správ, note: v modeli vnorený v Moje štúdium }
+  - { id: AC-ManazmentPrihlasovaniaNaTemy, type: Application Component, name: Manažment prihlasovania na témy, note: v modeli vnorený v Moje štúdium }
+  - { id: AC-ManazmentOdovzdaniaZadani, type: Application Component, name: Manažment odovzdania zadaní, note: v modeli vnorený v Moje štúdium }
+  - { id: AC-ManazmentRezervacii, type: Application Component, name: Manažment rezervácií, note: v modeli vnorený v Moje štúdium }
+  - { id: AC-Workzone, type: Application Component, name: Workzone }
+  - { id: AF-AgregaciaSpravATerminov, type: Application Function, name: Agregácia správ a termínov, note: v modeli vnorená v Mobilná brána }
+  - { id: AS-ManazmentSprav, type: Application Service, name: Manažment správ }
+  - { id: AS-Temy, type: Application Service, name: Témy }
+  - { id: AS-OdovzdanieZadani, type: Application Service, name: Odovzdanie zadaní }
+  - { id: AS-RezervaciaMiestnosti, type: Application Service, name: Rezervácia miestnosti }
+  - { id: DO-Sprava, type: Data Object, name: Správa }
+  - { id: DO-Tema, type: Data Object, name: Téma }
+  - { id: DO-OdovzdanySubor, type: Data Object, name: Odovzdaný súbor }
+  - { id: DO-ZaznamOOdovzdani, type: Data Object, name: Záznam o odovzdaní }
+  - { id: DO-Priloha, type: Data Object, name: Príloha }
+  - { id: DO-RezervaciaMiestnosti, type: Data Object, name: Rezervácia miestnosti (Workzone) }
+  - { id: ART-DatabazaUIS, type: Artifact, name: Databáza UIS }
+  - { id: ART-DokumentovyServerUIS, type: Artifact, name: Dokumentový server UIS }
+  - { id: ART-DatabazaWorkzone, type: Artifact, name: Databáza Workzone }
+  - { id: D-004, type: Deliverable, name: Modul správ }
+  - { id: D-006, type: Deliverable, name: Modul prihlasovania na témy }
+  - { id: D-007, type: Deliverable, name: Modul odovzdania zadaní }
+  - { id: D-008, type: Deliverable, name: Modul rezervácií (zápis do Workzone) }
+
 relationship_notes:
   # Väzby prečítané z modelu B-01 (typ podľa modelu).
   - { from: "R-002", type: "Realization", to: "OUT-002", source_view: "Motivation / Requirements viewpoint" }
@@ -153,6 +202,54 @@ relationship_notes:
   - { from: "LOC-DataCenterSTU", type: "Aggregation", to: "NODE-ServerMobilnejBrany", source_view: "Technology TO BE" }
   - { from: "ART-BackendMobilnejBrany", type: "Realization", to: "AC-MobilnaBrana", source_view: "Technology usage TO BE" }
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - { from: R-001, type: Realization, to: OUT-001, source_view: Requirements viewpoint }
+  - { from: OUT-001, type: Realization, to: G-001, source_view: Requirements viewpoint }
+  - { from: R-003, type: Realization, to: OUT-002, source_view: Requirements viewpoint }
+  - { from: R-004, type: Realization, to: OUT-002, source_view: Requirements viewpoint }
+  - { from: R-005, type: Realization, to: OUT-002, source_view: Requirements viewpoint }
+  - { from: BS-PosielanieSprav, type: Realization, to: R-001, source_view: Requirements viewpoint }
+  - { from: BS-PrihlasovanieNaTemy, type: Realization, to: R-003, source_view: Requirements viewpoint }
+  - { from: BS-OdovzdanieZadani, type: Realization, to: R-004, source_view: Requirements viewpoint }
+  - { from: BS-RezervovanieMiestnosti, type: Realization, to: R-005, source_view: Requirements viewpoint }
+  - { from: BP-VymenaSprav, type: Realization, to: BS-PosielanieSprav, source_view: Service realization viewpoint }
+  - { from: BP-PrihlasenieNaTemu, type: Realization, to: BS-PrihlasovanieNaTemy, source_view: Service realization viewpoint }
+  - { from: BP-OdovzdanieZadania, type: Realization, to: BS-OdovzdanieZadani, source_view: Service realization viewpoint }
+  - { from: BP-RezervaciaMiestnosti, type: Realization, to: BS-RezervovanieMiestnosti, source_view: Service realization viewpoint }
+  - { from: ROLE-UcastnikKomunikacie, type: Assignment, to: BP-VymenaSprav, source_view: Service realization viewpoint }
+  - { from: ROLE-RiesitelZadania, type: Assignment, to: BP-PrihlasenieNaTemu, source_view: Service realization viewpoint }
+  - { from: ROLE-RiesitelZadania, type: Assignment, to: BP-OdovzdanieZadania, source_view: Service realization viewpoint }
+  - { from: ROLE-Ziadatel, type: Assignment, to: BP-RezervaciaMiestnosti, source_view: Service realization viewpoint }
+  - { from: ACT-Student, type: Assignment, to: ROLE-UcastnikKomunikacie, source_view: Service realization viewpoint }
+  - { from: ACT-Student, type: Assignment, to: ROLE-RiesitelZadania, source_view: Service realization viewpoint }
+  - { from: ACT-PedagogickyZbor, type: Assignment, to: ROLE-UcastnikKomunikacie, source_view: Service realization viewpoint }
+  - { from: BE-PotrebaKomunikacie, type: Triggering, to: BP-VymenaSprav, source_view: Business Process Cooperation AS IS / TO BE }
+  - { from: BE-ZverejnenieTem, type: Triggering, to: BP-PrihlasenieNaTemu, source_view: Business Process Cooperation AS IS / TO BE }
+  - { from: BE-OtvorenieMiestaOdovzdania, type: Triggering, to: BP-OdovzdanieZadania, source_view: Business Process Cooperation AS IS / TO BE }
+  - { from: BE-PotrebaPracovnehoMiesta, type: Triggering, to: BP-RezervaciaMiestnosti, source_view: Business Process Cooperation AS IS / TO BE }
+  - { from: AS-ManazmentSprav, type: Serving, to: BP-VymenaSprav, source_view: Service realization / Application usage TO BE }
+  - { from: AS-Temy, type: Serving, to: BP-PrihlasenieNaTemu, source_view: Service realization / Application usage TO BE }
+  - { from: AS-OdovzdanieZadani, type: Serving, to: BP-OdovzdanieZadania, source_view: Service realization / Application usage TO BE }
+  - { from: AS-RezervaciaMiestnosti, type: Serving, to: BP-RezervaciaMiestnosti, source_view: Service realization / Application usage TO BE }
+  - { from: AC-ManazmentSprav, type: Realization, to: AS-ManazmentSprav, source_view: Application cooperation TO BE }
+  - { from: AC-ManazmentPrihlasovaniaNaTemy, type: Realization, to: AS-Temy, source_view: Application cooperation TO BE }
+  - { from: AC-ManazmentOdovzdaniaZadani, type: Realization, to: AS-OdovzdanieZadani, source_view: Application cooperation TO BE }
+  - { from: AC-ManazmentRezervacii, type: Realization, to: AS-RezervaciaMiestnosti, source_view: Application cooperation TO BE }
+  - { from: AC-Workzone, type: Serving, to: AC-MobilnaBrana, source_view: Application cooperation / structure TO BE }
+  - { from: AC-MobilnaBrana, type: Access, to: DO-RezervaciaMiestnosti, source_view: Application structure TO BE }
+  - { from: DO-Sprava, type: Realization, to: BO-Sprava, source_view: Information structure viewpoint }
+  - { from: DO-Tema, type: Realization, to: BO-Tema, source_view: Information structure viewpoint }
+  - { from: DO-OdovzdanySubor, type: Realization, to: BO-OdovzdanySubor, source_view: Information structure viewpoint }
+  - { from: DO-RezervaciaMiestnosti, type: Realization, to: BO-Rezervacia, source_view: Information structure viewpoint }
+  - { from: DO-OdovzdanySubor, type: Composition, to: DO-ZaznamOOdovzdani, source_view: Information structure viewpoint }
+  - { from: DO-OdovzdanySubor, type: Composition, to: DO-Priloha, source_view: Information structure viewpoint }
+  - { from: DO-OdovzdanySubor, type: Association, to: DO-Tema, source_view: Information structure viewpoint }
+  - { from: ART-DatabazaUIS, type: Realization, to: DO-Sprava, source_view: Information structure viewpoint }
+  - { from: ART-DatabazaUIS, type: Realization, to: DO-Tema, source_view: Information structure viewpoint }
+  - { from: ART-DatabazaUIS, type: Realization, to: DO-ZaznamOOdovzdani, source_view: Information structure viewpoint }
+  - { from: ART-DokumentovyServerUIS, type: Realization, to: DO-Priloha, source_view: Information structure viewpoint }
+  - { from: REP-PotvrdenieOOdovzdani, type: Realization, to: BO-OdovzdanySubor, source_view: Information structure viewpoint }
+
 model_findings:
   # Nezrovnalosti zistené pri čítaní modelu – na rozhodnutie človeka (pozri spec/drafts/open-questions.md).
   - id: "MF-01"
@@ -170,3 +267,25 @@ model_findings:
       Posudzovateľ (ROLE-Posudzovatel) nemá v modeli žiadny aplikačný klient; o tickete rozhoduje
       cez API brány podľa rozhodnutia tímu z 2026-11-21.
     question: "Q-02"
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: MF-04
+    description: 'Nové služby AS-ManazmentSprav, AS-Temy, AS-OdovzdanieZadani a AS-RezervaciaMiestnosti realizujú v modeli iba
+      klientské moduly vnorené v AC-MojeStudium (rovnaká situácia ako MF-01 pri tickete). Biznis logika a zápis do UIS a Workzone
+      sú podľa dokumentácie (kap. 2.2.1, 2.4.2) v mobilnej bráne.
+
+      '
+    question: Q-24
+  - id: MF-05
+    description: 'Zápis rezervácií do Workzone nemá v mobilnej bráne vlastnú aplikačnú funkciu (brána má Integrácia s UIS, Agregácia
+      správ a termínov, Evidencia ticketov, Odosielanie notifikácií). Model zobrazuje iba väzbu Workzone → Serving → Mobilná
+      brána a Access brány k DO-RezervaciaMiestnosti.
+
+      '
+    question: Q-24
+  - id: MF-06
+    description: 'Zápisové rozhranie UIS ani Workzone (operácie, protokol, správanie pri chybe) model neopisuje. Dokumentácia
+      (kap. 3.2 Predpoklady) uvádza: „UIS poskytuje rozhranie na zápis; zápisové rozhranie Workzone treba overiť v analýze.“
+
+      '
+    question: Q-22

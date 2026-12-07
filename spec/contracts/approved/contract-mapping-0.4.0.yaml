@@ -1,11 +1,11 @@
 # Mapping proposed contractov 0.4.0 na IDs špecifikácie (DESIGN_CONTRACT, AGENTS.md kap. 8 bod 5).
-# Generované z x-sdd v contractoch 2026-12-07. Stav proposed – schvaľuje človek.
+# Generované z x-sdd v contractoch 2026-12-07. Schválila Anna-Mariia Malesh, 2026-12-07.
 
 contracts:
 - id: API-Spravy
-  file: spec/contracts/proposed/api-spravy.openapi.yaml
+  file: spec/contracts/approved/api-spravy.openapi.yaml
   version: 0.1.0
-  status: proposed
+  status: approved
   specification_version: 0.4.0
   architecture_baseline: B-01
   interface: AIF-APIBrany
@@ -81,9 +81,9 @@ contracts:
     - 422
     - 503
 - id: API-Temy
-  file: spec/contracts/proposed/api-temy.openapi.yaml
+  file: spec/contracts/approved/api-temy.openapi.yaml
   version: 0.1.0
-  status: proposed
+  status: approved
   specification_version: 0.4.0
   architecture_baseline: B-01
   interface: AIF-APIBrany
@@ -174,9 +174,9 @@ contracts:
     - 409
     - 503
 - id: API-Odovzdanie
-  file: spec/contracts/proposed/api-odovzdanie.openapi.yaml
+  file: spec/contracts/approved/api-odovzdanie.openapi.yaml
   version: 0.1.0
-  status: proposed
+  status: approved
   specification_version: 0.4.0
   architecture_baseline: B-01
   interface: AIF-APIBrany
@@ -257,9 +257,9 @@ contracts:
     - 422
     - 503
 - id: API-Rezervacie
-  file: spec/contracts/proposed/api-rezervacie.openapi.yaml
+  file: spec/contracts/approved/api-rezervacie.openapi.yaml
   version: 0.1.0
-  status: proposed
+  status: approved
   specification_version: 0.4.0
   architecture_baseline: B-01
   interface: AIF-APIBrany

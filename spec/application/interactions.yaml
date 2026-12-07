@@ -40,6 +40,82 @@ interactions:
     requirements: ["R-002"]
     status: "approved"
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: INT-004
+    consumer: AC-ManazmentSprav
+    provider: AC-MobilnaBrana
+    interface: AIF-APIBrany
+    uses_application_service: AS-ManazmentSprav
+    information:
+    - DO-Sprava
+    communication_style: synchronous request-response, REST / HTTPS + JSON
+    decision: ADR-002, ADR-005
+    requirements:
+    - R-001
+    status: approved
+  - id: INT-005
+    consumer: AC-ManazmentPrihlasovaniaNaTemy
+    provider: AC-MobilnaBrana
+    interface: AIF-APIBrany
+    uses_application_service: AS-Temy
+    information:
+    - DO-Tema
+    communication_style: synchronous request-response, REST / HTTPS + JSON
+    decision: ADR-002, ADR-005
+    requirements:
+    - R-003
+    status: approved
+  - id: INT-006
+    consumer: AC-ManazmentOdovzdaniaZadani
+    provider: AC-MobilnaBrana
+    interface: AIF-APIBrany
+    uses_application_service: AS-OdovzdanieZadani
+    information:
+    - DO-OdovzdanySubor
+    communication_style: synchronous request-response, REST / HTTPS + JSON
+    decision: ADR-002, ADR-005
+    requirements:
+    - R-004
+    status: approved
+  - id: INT-007
+    consumer: AC-ManazmentRezervacii
+    provider: AC-MobilnaBrana
+    interface: AIF-APIBrany
+    uses_application_service: AS-RezervaciaMiestnosti
+    information:
+    - DO-RezervaciaMiestnosti
+    communication_style: synchronous request-response, REST / HTTPS + JSON
+    decision: ADR-002, ADR-005
+    requirements:
+    - R-005
+    status: approved
+  - id: INT-008
+    consumer: AC-MobilnaBrana
+    provider: AC-UIS
+    interface: AIF-APIUIS
+    information:
+    - DO-Sprava
+    - DO-Tema
+    - DO-ZaznamOOdovzdani
+    - DO-Priloha
+    purpose: Čítanie a zápis dát, ktorých master je UIS.
+    communication_style: synchronous; konkrétne rozhranie UIS mimo výrezu – adaptér a testovacia náhrada (ADR-005, MF-06)
+    requirements:
+    - R-001
+    - R-003
+    - R-004
+    status: approved
+  - id: INT-009
+    consumer: AC-MobilnaBrana
+    provider: AC-Workzone
+    information:
+    - DO-RezervaciaMiestnosti
+    purpose: Čítanie miestností a obsadenosti, zápis a zrušenie rezervácie.
+    communication_style: synchronous; zápisové rozhranie Workzone treba overiť – adaptér a testovacia náhrada (ADR-005, MF-06)
+    requirements:
+    - R-005
+    status: approved
+
 not_used_for_r002:
   - interface: "AIF-APIUIS"
     reason: "Ticket nevyžaduje zápis ani čítanie z UIS."

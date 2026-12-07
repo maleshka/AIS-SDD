@@ -58,3 +58,55 @@ quality_requirements:
     realization: "mimo candidate code R-002 – koniec štúdia eviduje UIS, napojenie nie je v rozsahu výrezu"
     status: "approved"
     version: "1.0"
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: QR-007
+    category: security
+    statement: 'Každá operácia služieb Manažment správ, Témy, Odovzdanie zadaní a Rezervácia miestnosti vyžaduje prihláseného
+      používateľa (existujúce prihlásenie, Q-10a) a overuje jeho rolu.
+
+      '
+    measure: Požiadavka bez platného prihlásenia alebo s nesprávnou rolou je odmietnutá a nič nezmení.
+    owner: ACT-ZamestnanecSO
+    source: Q-10a, Q-10b, C-001
+    requirements:
+    - R-001
+    - R-003
+    - R-004
+    - R-005
+    status: approved
+  - id: QR-008
+    category: privacy
+    statement: 'Mobilná brána neukladá obsah správ, súborov ani rezervácií; master dát je UIS, resp. Workzone (Information structure
+      viewpoint). Text správy ani obsah súboru sa nezapisuje do aplikačného logu brány. Uchovávanie a mazanie údajov sa riadi
+      pravidlami UIS a Workzone.
+
+      '
+    measure: Brána nemá pre tieto dáta vlastné úložisko; log neobsahuje text správy ani obsah súboru.
+    owner: ACT-ZamestnanecSO
+    source: C-001, Information structure viewpoint, ADR-005
+    requirements:
+    - R-001
+    - R-003
+    - R-004
+    - R-005
+    status: approved
+  - id: QR-009
+    category: reliability
+    statement: 'Ak UIS alebo Workzone nie je dostupný, brána operáciu odmietne, nič nezmení a oznámi to používateľovi. Opakované
+      odoslanie s tým istým Idempotency-Key nevytvorí duplicitnú správu, odovzdanie ani rezerváciu.
+
+      '
+    measure: Pri nedostupnom systéme vráti brána 503 a v UIS/Workzone nevznikne žiadny záznam.
+    owner: Solution Architect – Anna-Mariia Malesh
+    source: Q-26, ADR-005
+    requirements:
+    - R-001
+    - R-003
+    - R-004
+    - R-005
+    scenarios:
+    - SC-001-06
+    - SC-004-07
+    - SC-005-08
+    status: approved

@@ -17,6 +17,12 @@ assessments:
     driver: "DRV-001"
     related_goals: ["G-002"]
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - { id: ASM-001, statement: Študent nemôže písať správy vyučujúcim., driver: DRV-001, related_goals: [G-001] }
+  - { id: ASM-002, statement: Študent nemôže odovzdať zadanie v aplikácii., driver: DRV-001, related_goals: [G-002] }
+  - { id: ASM-004, statement: Študent sa nemôže prihlásiť na tému/zadanie., driver: DRV-001, related_goals: [G-002] }
+  - { id: ASM-005, statement: Študent si nemôže rezervovať miestnosť., driver: DRV-001, related_goals: [G-002] }
+
 goals:
   - id: "G-001"
     statement: "Zlepšiť komunikáciu študenta s vyučujúcimi."
@@ -29,6 +35,11 @@ outcomes:
   - id: "OUT-002"
     statement: "Študent dokáže spravovať svoje študijné úkony (prihlásenie, zadania, tickety, rezervácie) priamo v aplikácii."
     realizes_goal: "G-002"
+
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: OUT-001
+    statement: Študent dokáže komunikovať s vyučujúcimi priamo v aplikácii.
+    realizes_goal: G-001
 
 principles:
   - id: "PRI-001"
@@ -68,11 +79,119 @@ requirements:
       - "SC-002-11"
     related_gap: "GAP-004"
 
-  # Ostatné Requirements modelu – mimo rozsahu tohto SDD výrezu.
-  - { id: "R-001", title: "Písanie a odosielanie správ vyučujúcim", source_goals: ["G-001"], status: "out of scope" }
-  - { id: "R-003", title: "Prihlásenie na tému/zadanie", source_goals: ["G-002"], status: "out of scope" }
-  - { id: "R-004", title: "Odovzdanie zadania", source_goals: ["G-002"], status: "out of scope" }
-  - { id: "R-005", title: "Rezervácia miestnosti (Workzone)", source_goals: ["G-002"], status: "out of scope" }
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: R-001
+    title: Písanie a odosielanie správ vyučujúcim
+    statement: Aplikácia umožní študentovi písať a odosielať správy vyučujúcim a čítať ich odpovede.
+    rationale: 'Študent dnes komunikuje s vyučujúcimi cez E-mail v UIS, Webmail, MS Teams alebo Discord mimo aplikácie (ASM-001).
+      Pôvodné kanály ostávajú ako alternatíva (MIMO ROZSAHU v Gap Analysis Matrix).
+
+      '
+    source_goals:
+    - G-001
+    realizes:
+    - OUT-001
+    - PRI-001
+    owner: ROLE-UcastnikKomunikacie
+    priority: must
+    plateau: PL-MVP
+    deliverable: D-004
+    related_gap: GAP-002
+    realized_by:
+    - BS-PosielanieSprav
+    - AS-ManazmentSprav
+    acceptance_scenarios:
+    - SC-001-01
+    - SC-001-02
+    - SC-001-03
+    - SC-001-04
+    - SC-001-05
+    - SC-001-06
+    - SC-001-07
+    status: approved
+    version: '1.0'
+  - id: R-003
+    title: Prihlásenie na tému/zadanie
+    statement: Aplikácia umožní študentovi prihlásiť sa na tému, zmeniť ju alebo sa z nej odhlásiť.
+    rationale: Prihlasovanie dnes prebieha iba v Portáli študenta v UIS (ASM-004); Portál ostáva v prevádzke.
+    source_goals:
+    - G-002
+    realizes:
+    - OUT-002
+    - PRI-001
+    owner: ROLE-RiesitelZadania
+    priority: must
+    plateau: PL-TOBE
+    deliverable: D-006
+    related_gap: GAP-005
+    realized_by:
+    - BS-PrihlasovanieNaTemy
+    - AS-Temy
+    acceptance_scenarios:
+    - SC-003-01
+    - SC-003-02
+    - SC-003-03
+    - SC-003-04
+    - SC-003-05
+    - SC-003-06
+    status: approved
+    version: '1.0'
+  - id: R-004
+    title: Odovzdanie zadania
+    statement: Aplikácia umožní študentovi odovzdať súbor do otvoreného miesta odovzdania a dostať potvrdenie.
+    rationale: Odovzdávanie dnes prebieha iba v Portáli študenta v UIS (ASM-002); Portál ostáva v prevádzke.
+    source_goals:
+    - G-002
+    realizes:
+    - OUT-002
+    - PRI-001
+    owner: ROLE-RiesitelZadania
+    priority: must
+    plateau: PL-TOBE
+    deliverable: D-007
+    related_gap: GAP-006
+    realized_by:
+    - BS-OdovzdanieZadani
+    - AS-OdovzdanieZadani
+    acceptance_scenarios:
+    - SC-004-01
+    - SC-004-02
+    - SC-004-03
+    - SC-004-04
+    - SC-004-05
+    - SC-004-06
+    - SC-004-07
+    status: approved
+    version: '1.0'
+  - id: R-005
+    title: Rezervácia miestnosti (Workzone)
+    statement: Aplikácia umožní študentovi rezervovať miestnosť vo Workzone a zrušiť svoju rezerváciu.
+    rationale: Rezervácie dnes prebiehajú iba vo Workzone mimo aplikácie (ASM-005); Workzone ostáva master dát.
+    source_goals:
+    - G-002
+    realizes:
+    - OUT-002
+    - PRI-001
+    owner: ROLE-Ziadatel
+    priority: must
+    plateau: PL-TOBE
+    deliverable: D-008
+    related_gap: GAP-007
+    realized_by:
+    - BS-RezervovanieMiestnosti
+    - AS-RezervaciaMiestnosti
+    acceptance_scenarios:
+    - SC-005-01
+    - SC-005-02
+    - SC-005-03
+    - SC-005-04
+    - SC-005-05
+    - SC-005-06
+    - SC-005-07
+    - SC-005-08
+    status: approved
+    version: '1.0'
+
 
 constraints:
   - id: "C-001"

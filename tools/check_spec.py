@@ -22,9 +22,13 @@ defined |= collect("spec/application/interactions.yaml", "interactions")
 rc = yaml.safe_load((root/"spec/architecture/continuum/reuse-catalog.yaml").read_text())
 for r in rc["reuse_candidates"]:
     defined.add(r["abb"]["id"]); defined.add(r["sbb"]["id"])
-feat = (root/"spec/stories/features/US-002.feature").read_text()
-defined |= set(re.findall(r"@(SC-\d{3}-\d{2})", feat))
-defined |= {"US-002", "BSC-002", "API-Tickets"}
+features = {p.stem: p.read_text(encoding="utf-8") for p in sorted((root/"spec/stories/features").glob("US-*.feature"))}
+for feat in features.values():
+    defined |= set(re.findall(r"@(SC-\d{3}-\d{2})", feat))
+defined |= set(features) | {"BSC-002"}
+for c in (root/"spec/contracts/approved").glob("*.openapi.yaml"):
+    info = yaml.safe_load(c.read_text())["info"]
+    defined.add(info.get("x-contract-id", "API-Tickets"))
 defined |= {p.name[:7] for p in (root/"spec/architecture/decisions").glob("ADR-*.md")}
 oq = (root/"spec/drafts/open-questions.md").read_text()
 defined |= set(re.findall(r"\b(Q-\d{2}[ab]?)\b", oq.split("## Otvorené")[0])) | set(re.findall(r"### \S+ (Q-\d{2}[ab]?)", oq))
@@ -45,11 +49,14 @@ if missing:
         out.append(f"FAIL id    {k} – nedefinované, použité v: {', '.join(sorted(v))}")
 else:
     out.append(f"PASS ids   všetky použité IDs sú definované ({len(defined)} definovaných)")
-# 4) every scenario linked to R-002 in requirements
+# 4) scenáre vo feature = acceptance_scenarios príslušného Requirementu (pre každý Requirement v rozsahu)
 req = yaml.safe_load((root/"spec/requirements/requirements.yaml").read_text())
-r2 = [r for r in req["requirements"] if r["id"]=="R-002"][0]
-sc_feat = set(re.findall(r"@(SC-\d{3}-\d{2})", feat))
-diff = sc_feat ^ set(r2["acceptance_scenarios"])
-out.append(("PASS" if not diff else "FAIL") + f" trace  scenáre vo feature = acceptance_scenarios R-002 {'' if not diff else diff}")
-ok = ok and not diff
+for r in req["requirements"]:
+    if r.get("status") != "approved":
+        continue
+    feat = features.get("US-" + r["id"][2:], "")
+    sc_feat = set(re.findall(r"@(SC-\d{3}-\d{2})", feat))
+    diff = sc_feat ^ set(r.get("acceptance_scenarios", []))
+    out.append(("PASS" if not diff and sc_feat else "FAIL") + f" trace  scenáre vo feature = acceptance_scenarios {r['id']} ({len(sc_feat)}) {'' if not diff else diff}")
+    ok = ok and not diff and bool(sc_feat)
 print("\n".join(out)); print("RESULT:", "PASS" if ok else "FAIL")

@@ -1,16 +1,18 @@
-# Manifest SDD balíka – Moje štúdium extension, funkcionalita R-002 Ticket
+# Manifest SDD balíka – Moje štúdium extension: R-002 Ticket (0.3.0) a R-001, R-003, R-004, R-005 (0.4.0)
 # Cesty sa počítajú od koreňa projektu (SDD-Ticket/).
 
 specification:
-  version: "0.3.0"   # 0.2.1 → 0.3.0: nová QR-006 (uchovávanie), vlastníci Q-18, Q-15/16/17 uzavreté (2026-11-22)
+  version: "0.4.0"   # 0.3.0 → 0.4.0: nové R-001, R-003, R-004, R-005 (Q-21…Q-29, ADR-005), 2026-12-07
   status: "approved"
   approved_by: "Anna-Mariia Malesh"
-  approved_on: "2026-11-22"
+  approved_on: "2026-12-07"
   architecture_baseline: "B-01"   # Sparx EA model Moje_studium_extended_2026_11_21_v21.qea
   ai_rules_version: "4.0"
   scope:
-    requirement: "R-002"
-    description: "Vytvorenie ticketu a sledovanie jeho schválenia/zamietnutia (end-to-end výrez)."
+    requirements: ["R-001", "R-002", "R-003", "R-004", "R-005"]
+    description: >
+      End-to-end výrezy: R-002 Ticket (0.3.0), R-001 Správy, R-003 Témy, R-004 Odovzdanie zadaní,
+      R-005 Rezervácia miestnosti (0.4.0). Notifikácie (D-003, D-009) sú iba v prototype (Q-21).
 
 governance:
   ai_rules: "AGENTS.md"
@@ -35,7 +37,7 @@ authoritative:
   stories: "spec/stories/"
   scenarios: "spec/stories/features/"
   decisions: "spec/architecture/decisions/"
-  approved_contracts: "spec/contracts/approved/"
+  approved_contracts: "spec/contracts/approved/"   # API-Tickets, API-Spravy, API-Temy, API-Odovzdanie, API-Rezervacie
   traceability: "spec/traceability/traceability.yaml"
   reuse_catalog: "spec/architecture/continuum/reuse-catalog.yaml"
   implementation_context: "spec/architecture/migration/implementation-context.yaml"
@@ -120,7 +122,7 @@ supporting:
 
 working:
   proposed_contracts: "spec/contracts/proposed/"
-  specification_drafts: "spec/drafts/"
+  specification_drafts: "spec/drafts/"   # spec/drafts/0.4.0/ = pôvodné drafty PREPARE_SPEC 0.4.0 (história)
   prompts: "spec/prompts/"
   reports: "reports/"
 

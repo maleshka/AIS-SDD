@@ -13,7 +13,7 @@ info:
     token z existujúceho prihlásenia. Poskytuje AC-MobilnaBrana cez AIF-APIBrany (ADR-005).
 
     '
-  x-status: proposed
+  x-status: approved
   x-specification-version: 0.4.0
   x-requirement: R-001
   x-contract-id: API-Spravy

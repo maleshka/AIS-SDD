@@ -94,6 +94,208 @@ business_rules:
     status: "approved"
     version: "1.0"
 
+  # --- specification 0.4.0: R-001, R-003, R-004, R-005 – schválila Anna-Mariia Malesh, 2026-12-07 ---
+  - id: BR-008
+    title: Úplnosť správy
+    type: validation rule
+    statement: Správa musí mať neprázdny text (najviac 5000 znakov). Prázdna správa sa neodošle.
+    owner: ROLE-UcastnikKomunikacie
+    source: Q-23 (prototyp)
+    requirements:
+    - R-001
+    scenarios:
+    - SC-001-02
+    status: approved
+  - id: BR-009
+    title: Konverzácia je medzi študentom a vyučujúcim
+    type: authorization rule
+    statement: 'Študent posiela správy iba vyučujúcemu a vyučujúci iba študentovi (rola Účastník komunikácie). Správu inej osobe,
+      napríklad inému študentovi, systém neprijme.
+
+      '
+    owner: ROLE-UcastnikKomunikacie
+    source: Q-23 (prototyp), Q-25 (odpoveď vyučujúceho)
+    requirements:
+    - R-001
+    scenarios:
+    - SC-001-03
+    - SC-001-04
+    status: approved
+  - id: BR-010
+    title: Konverzáciu vidia iba jej účastníci
+    type: authorization rule
+    statement: Správy konverzácie vidí iba študent a vyučujúci, medzi ktorými konverzácia prebieha.
+    owner: ACT-ZamestnanecSO
+    source: C-001 (GDPR), analógia BR-003
+    requirements:
+    - R-001
+    scenarios:
+    - SC-001-07
+    status: approved
+  - id: BR-011
+    title: Najviac jedna téma
+    type: invariant
+    statement: 'Študent je prihlásený najviac na jednu tému. Prihlásenie na inú tému je zmena: pôvodná téma sa uvoľní v tom
+      istom kroku.
+
+      '
+    owner: ROLE-RiesitelZadania
+    source: Q-23 (prototyp)
+    requirements:
+    - R-003
+    scenarios:
+    - SC-003-01
+    - SC-003-03
+    status: approved
+  - id: BR-012
+    title: Obsadenú tému nemožno zvoliť
+    type: invariant
+    statement: 'Počet prihlásených študentov nesmie prekročiť kapacitu témy. Pri súbehu o posledné miesto ho dostane prvé zaznamenané
+      prihlásenie.
+
+      '
+    owner: ROLE-RiesitelZadania
+    source: Q-23 (prototyp)
+    requirements:
+    - R-003
+    scenarios:
+    - SC-003-02
+    - SC-003-06
+    status: approved
+  - id: BR-013
+    title: Prihlasovanie iba do termínu
+    type: lifecycle rule
+    statement: Prihlásiť sa, zmeniť tému aj odhlásiť sa možno iba do termínu prihlasovania témy.
+    owner: ROLE-RiesitelZadania
+    source: Q-23 (prototyp)
+    requirements:
+    - R-003
+    scenarios:
+    - SC-003-04
+    - SC-003-05
+    status: approved
+  - id: BR-014
+    title: Odovzdať iba do termínu
+    type: lifecycle rule
+    statement: Do miesta odovzdania možno odovzdať iba do jeho termínu. Po termíne je miesto uzavreté.
+    owner: ROLE-RiesitelZadania
+    source: Q-23 (prototyp)
+    requirements:
+    - R-004
+    scenarios:
+    - SC-004-04
+    status: approved
+  - id: BR-015
+    title: Povolený typ a veľkosť súboru
+    type: validation rule
+    statement: 'Súbor je povinný. Jeho typ musí byť medzi typmi povolenými miestom odovzdania a veľkosť nesmie prekročiť maximum
+      miesta odovzdania.
+
+      '
+    owner: ROLE-RiesitelZadania
+    source: Q-23 (prototyp)
+    requirements:
+    - R-004
+    scenarios:
+    - SC-004-02
+    - SC-004-03
+    status: approved
+  - id: BR-016
+    title: Nová verzia je aktuálna
+    type: invariant
+    statement: 'Ďalšie odovzdanie do toho istého miesta vytvorí novú verziu, ktorá sa stane aktuálnou. Predchádzajúce verzie
+      ostanú zachované. Aktuálna je vždy práve jedna verzia.
+
+      '
+    owner: ROLE-RiesitelZadania
+    source: Q-23 (prototyp)
+    requirements:
+    - R-004
+    scenarios:
+    - SC-004-05
+    status: approved
+  - id: BR-017
+    title: Potvrdenie o odovzdaní
+    type: rule
+    statement: Každé prijaté odovzdanie dostane jednoznačné číslo potvrdenia (REP-PotvrdenieOOdovzdani).
+    owner: ROLE-RiesitelZadania
+    source: Q-23 (prototyp), Information structure viewpoint
+    requirements:
+    - R-004
+    scenarios:
+    - SC-004-01
+    status: approved
+  - id: BR-018
+    title: Odovzdania vidí iba ich autor
+    type: authorization rule
+    statement: Študent vidí iba svoje odovzdania; odovzdania iných študentov sa mu nesprístupnia.
+    owner: ACT-ZamestnanecSO
+    source: C-001 (GDPR), analógia BR-003
+    requirements:
+    - R-004
+    scenarios:
+    - SC-004-01
+    status: approved
+  - id: BR-019
+    title: Dĺžka a čas rezervácie
+    type: validation rule
+    statement: Rezervácia trvá 1 až 3 celé nadväzujúce hodiny v čase od 8:00 do 20:00.
+    owner: ROLE-Ziadatel
+    source: Q-23 (prototyp)
+    requirements:
+    - R-005
+    scenarios:
+    - SC-005-04
+    status: approved
+  - id: BR-020
+    title: Rezervácia najviac 5 dní dopredu
+    type: validation rule
+    statement: Rezervovať možno na dnešný deň a najbližšie 4 dni.
+    owner: ROLE-Ziadatel
+    source: Q-23 (prototyp)
+    requirements:
+    - R-005
+    scenarios:
+    - SC-005-05
+    status: approved
+  - id: BR-021
+    title: Počet osôb najviac kapacita
+    type: validation rule
+    statement: Počet osôb rezervácie je aspoň 1 a najviac kapacita miestnosti.
+    owner: ROLE-Ziadatel
+    source: Q-23 (prototyp)
+    requirements:
+    - R-005
+    scenarios:
+    - SC-005-03
+    status: approved
+  - id: BR-022
+    title: Obsadený čas nemožno rezervovať
+    type: invariant
+    statement: 'Dve rezervácie tej istej miestnosti sa časovo neprekrývajú. Pri súbehu platí prvá zaznamenaná rezervácia (zaznamenáva
+      ju Workzone).
+
+      '
+    owner: ROLE-Ziadatel
+    source: Q-23 (prototyp)
+    requirements:
+    - R-005
+    scenarios:
+    - SC-005-02
+    status: approved
+  - id: BR-023
+    title: Zrušiť iba vlastnú rezerváciu
+    type: authorization rule
+    statement: Študent vidí a zruší iba svoju rezerváciu; cudzia rezervácia sa mu nesprístupní.
+    owner: ROLE-Ziadatel
+    source: Q-23 (prototyp)
+    requirements:
+    - R-005
+    scenarios:
+    - SC-005-06
+    - SC-005-07
+    status: approved
+
 invariants_summary:
   - "BR-001: stav Schválený/Zamietnutý sa už nemení (platí aj pri súbehu dvoch rozhodnutí a pri opakovaní požiadavky)."
   - "BR-003: ticket nikdy nie je sprístupnený osobe, ktorá nie je jeho žiadateľom ani posudzovateľom."

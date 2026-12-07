@@ -21,3 +21,87 @@ approval:
     - "retry a idempotency (Idempotency-Key, BR-001 pri súbehu)"
     - "technické voľby 1–8 z reports/2026-11-21-DESIGN_CONTRACT-R-002.md"
   unresolved_decisions: []
+
+# Specification 0.4.0 – zapísané na výslovný pokyn schvaľujúcej osoby („Áno, schvaľujem všetko“ – 2026-12-07);
+# AI contracty neschválila sama.
+approvals_0_4_0:
+  - contract_id: "API-Spravy"
+    version: "0.1.0"
+    status: "approved"
+    requirement: "R-001"
+    file: "spec/contracts/approved/api-spravy.openapi.yaml"
+    mapping: "spec/contracts/approved/contract-mapping-0.4.0.yaml"
+    specification_version: "0.4.0"
+    architecture_baseline: "B-01"
+    approved_by: "Anna-Mariia Malesh"
+    approved_by_role: "Solution Architect"
+    approved_on: "2026-12-07"
+    approved_in_pull_request: null   # doplní sa po otvorení PR
+    reviewed_items:
+      - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
+      - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"
+      - "security a authorization (bearer token, QR-007)"
+      - "error behavior (problem+json, 401/403/404/409/422/503 – Q-26)"
+      - "retry a idempotency (Idempotency-Key, Q-27)"
+      - "technické voľby 1–5 z reports/2026-12-07-DESIGN_CONTRACT-0.4.0.md"
+    unresolved_decisions: []
+  - contract_id: "API-Temy"
+    version: "0.1.0"
+    status: "approved"
+    requirement: "R-003"
+    file: "spec/contracts/approved/api-temy.openapi.yaml"
+    mapping: "spec/contracts/approved/contract-mapping-0.4.0.yaml"
+    specification_version: "0.4.0"
+    architecture_baseline: "B-01"
+    approved_by: "Anna-Mariia Malesh"
+    approved_by_role: "Solution Architect"
+    approved_on: "2026-12-07"
+    approved_in_pull_request: null   # doplní sa po otvorení PR
+    reviewed_items:
+      - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
+      - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"
+      - "security a authorization (bearer token, QR-007)"
+      - "error behavior (problem+json, 401/403/404/409/422/503 – Q-26)"
+      - "retry a idempotency (Idempotency-Key, Q-27)"
+      - "technické voľby 1–5 z reports/2026-12-07-DESIGN_CONTRACT-0.4.0.md"
+    unresolved_decisions: []
+  - contract_id: "API-Odovzdanie"
+    version: "0.1.0"
+    status: "approved"
+    requirement: "R-004"
+    file: "spec/contracts/approved/api-odovzdanie.openapi.yaml"
+    mapping: "spec/contracts/approved/contract-mapping-0.4.0.yaml"
+    specification_version: "0.4.0"
+    architecture_baseline: "B-01"
+    approved_by: "Anna-Mariia Malesh"
+    approved_by_role: "Solution Architect"
+    approved_on: "2026-12-07"
+    approved_in_pull_request: null   # doplní sa po otvorení PR
+    reviewed_items:
+      - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
+      - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"
+      - "security a authorization (bearer token, QR-007)"
+      - "error behavior (problem+json, 401/403/404/409/422/503 – Q-26)"
+      - "retry a idempotency (Idempotency-Key, Q-27)"
+      - "technické voľby 1–5 z reports/2026-12-07-DESIGN_CONTRACT-0.4.0.md"
+    unresolved_decisions: []
+  - contract_id: "API-Rezervacie"
+    version: "0.1.0"
+    status: "approved"
+    requirement: "R-005"
+    file: "spec/contracts/approved/api-rezervacie.openapi.yaml"
+    mapping: "spec/contracts/approved/contract-mapping-0.4.0.yaml"
+    specification_version: "0.4.0"
+    architecture_baseline: "B-01"
+    approved_by: "Anna-Mariia Malesh"
+    approved_by_role: "Solution Architect"
+    approved_on: "2026-12-07"
+    approved_in_pull_request: null   # doplní sa po otvorení PR
+    reviewed_items:
+      - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
+      - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"
+      - "security a authorization (bearer token, QR-007)"
+      - "error behavior (problem+json, 401/403/404/409/422/503 – Q-26)"
+      - "retry a idempotency (Idempotency-Key, Q-27)"
+      - "technické voľby 1–5 z reports/2026-12-07-DESIGN_CONTRACT-0.4.0.md"
+    unresolved_decisions: []
