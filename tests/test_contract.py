@@ -34,3 +34,30 @@ def test_kazda_operacia_ma_mapping_na_sdd():
     for polozka in CONTRACT["paths"].values():
         for o in polozka.values():
             assert o["x-sdd"]["roles"] and o["x-sdd"]["rules"] and o["x-sdd"]["scenarios"], o["operationId"]
+
+
+# --- specification 0.4.0: všetky approved contracty brány (2026-12-07) ---------------------------
+def test_vsetky_approved_contracty_su_platne_a_schvalene():
+    from conftest import CONTRACTS
+    assert set(CONTRACTS) == {"api-tickets", "api-spravy", "api-temy", "api-odovzdanie", "api-rezervacie"}
+    for nazov, c in CONTRACTS.items():
+        validate(c)
+        assert c["info"]["x-status"] == "approved", nazov
+
+
+def test_brana_ma_presne_operacie_vsetkych_contractov():
+    from conftest import CONTRACTS, TERAZ
+    from mobilna_brana.nahrady import ukazkovy_uis, ukazkovy_workzone
+    ocakavane = {(m.upper(), "/api/v1" + p, o["operationId"])
+                 for c in CONTRACTS.values() for p, polozka in c["paths"].items() for m, o in polozka.items()}
+    app = create_app(Uloziste(), TestovaciOverovac(), TestovaciOdosielatel(), ukazkovy_uis(TERAZ), ukazkovy_workzone())
+    skutocne = {(m.upper(), p, o["operationId"]) for p, polozka in app.openapi()["paths"].items() for m, o in polozka.items()}
+    assert skutocne == ocakavane
+
+
+def test_kazda_operacia_0_4_0_ma_mapping_na_sdd():
+    from conftest import CONTRACTS
+    for nazov, c in CONTRACTS.items():
+        for polozka in c["paths"].values():
+            for o in polozka.values():
+                assert o["x-sdd"]["roles"] and o["x-sdd"]["rules"] and o["x-sdd"]["scenarios"], (nazov, o["operationId"])

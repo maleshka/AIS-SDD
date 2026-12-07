@@ -101,3 +101,87 @@ traces:
   - { from: "QR-001", to: "tests/test_akceptacia.py::test_QR_001_bez_prihlasenia_401", meaning: "Automatizovaný test overuje QR-001." }
   - { from: "QR-002", to: "tests/test_akceptacia.py::test_QR_002_kazda_zmena_stavu_ma_audit", meaning: "Automatizovaný test overuje QR-002." }
   - { from: "QR-004", to: "tests/test_akceptacia.py::test_QR_004_notifikacia_ani_log_neobsahuju_osobne_udaje", meaning: "Automatizovaný test overuje QR-004." }
+
+  # specification 0.4.0 – R-001, R-003, R-004, R-005 (IMPLEMENT_CHANGE 2026-12-07)
+  - { from: "R-001", to: "US-001", meaning: "User story spresňuje Requirement." }
+  - { from: "R-001", to: "SC-001-01", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-001-01", to: "tests/test_spravy.py::test_SC_001_01_student_posle_spravu_vyucujucemu", meaning: "Automatizovaný test overuje SC-001-01." }
+  - { from: "R-001", to: "SC-001-02", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-001-02", to: "tests/test_spravy.py::test_SC_001_02_prazdna_sprava_sa_neodosle", meaning: "Automatizovaný test overuje SC-001-02." }
+  - { from: "R-001", to: "SC-001-03", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-001-03", to: "tests/test_spravy.py::test_SC_001_03_vyucujuci_odpovie_studentovi", meaning: "Automatizovaný test overuje SC-001-03." }
+  - { from: "R-001", to: "SC-001-04", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-001-04", to: "tests/test_spravy.py::test_SC_001_04_student_nemoze_pisat_inemu_studentovi", meaning: "Automatizovaný test overuje SC-001-04." }
+  - { from: "R-001", to: "SC-001-05", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-001-05", to: "tests/test_spravy.py::test_SC_001_05_opakovane_odoslanie_nevytvori_druhu_spravu", meaning: "Automatizovaný test overuje SC-001-05." }
+  - { from: "R-001", to: "SC-001-06", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-001-06", to: "tests/test_spravy.py::test_SC_001_06_pri_nedostupnom_uis_sa_sprava_neodosle", meaning: "Automatizovaný test overuje SC-001-06." }
+  - { from: "R-001", to: "SC-001-07", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-001-07", to: "tests/test_spravy.py::test_SC_001_07_vyucujuci_nevidi_cudziu_konverzaciu", meaning: "Automatizovaný test overuje SC-001-07." }
+  - { from: "R-003", to: "US-003", meaning: "User story spresňuje Requirement." }
+  - { from: "R-003", to: "SC-003-01", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-003-01", to: "tests/test_temy.py::test_SC_003_01_student_sa_prihlasi_na_volnu_temu", meaning: "Automatizovaný test overuje SC-003-01." }
+  - { from: "R-003", to: "SC-003-02", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-003-02", to: "tests/test_temy.py::test_SC_003_02_na_obsadenu_temu_sa_nemozno_prihlasit", meaning: "Automatizovaný test overuje SC-003-02." }
+  - { from: "R-003", to: "SC-003-03", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-003-03", to: "tests/test_temy.py::test_SC_003_03_student_zmeni_temu", meaning: "Automatizovaný test overuje SC-003-03." }
+  - { from: "R-003", to: "SC-003-04", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-003-04", to: "tests/test_temy.py::test_SC_003_04_po_termine_sa_nemozno_prihlasit", meaning: "Automatizovaný test overuje SC-003-04." }
+  - { from: "R-003", to: "SC-003-05", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-003-05", to: "tests/test_temy.py::test_SC_003_05_student_sa_odhlasi_z_temy", meaning: "Automatizovaný test overuje SC-003-05." }
+  - { from: "R-003", to: "SC-003-06", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-003-06", to: "tests/test_temy.py::test_SC_003_06_o_posledne_miesto_rozhodne_prve_prihlasenie", meaning: "Automatizovaný test overuje SC-003-06." }
+  - { from: "R-004", to: "US-004", meaning: "User story spresňuje Requirement." }
+  - { from: "R-004", to: "SC-004-01", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-004-01", to: "tests/test_odovzdanie.py::test_SC_004_01_student_odovzda_zadanie", meaning: "Automatizovaný test overuje SC-004-01." }
+  - { from: "R-004", to: "SC-004-02", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-004-02", to: "tests/test_odovzdanie.py::test_SC_004_02_nepovoleny_typ_suboru", meaning: "Automatizovaný test overuje SC-004-02." }
+  - { from: "R-004", to: "SC-004-03", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-004-03", to: "tests/test_odovzdanie.py::test_SC_004_03_prilis_velky_subor", meaning: "Automatizovaný test overuje SC-004-03." }
+  - { from: "R-004", to: "SC-004-04", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-004-04", to: "tests/test_odovzdanie.py::test_SC_004_04_po_termine_sa_neda_odovzdat", meaning: "Automatizovaný test overuje SC-004-04." }
+  - { from: "R-004", to: "SC-004-05", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-004-05", to: "tests/test_odovzdanie.py::test_SC_004_05_nova_verzia_nahradi_aktualnu", meaning: "Automatizovaný test overuje SC-004-05." }
+  - { from: "R-004", to: "SC-004-06", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-004-06", to: "tests/test_odovzdanie.py::test_SC_004_06_opakovane_odoslanie_nevytvori_dalsiu_verziu", meaning: "Automatizovaný test overuje SC-004-06." }
+  - { from: "R-004", to: "SC-004-07", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-004-07", to: "tests/test_odovzdanie.py::test_SC_004_07_pri_nedostupnom_uis_sa_nic_neodovzda", meaning: "Automatizovaný test overuje SC-004-07." }
+  - { from: "R-005", to: "US-005", meaning: "User story spresňuje Requirement." }
+  - { from: "R-005", to: "SC-005-01", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-01", to: "tests/test_rezervacie.py::test_SC_005_01_student_rezervuje_volnu_miestnost", meaning: "Automatizovaný test overuje SC-005-01." }
+  - { from: "R-005", to: "SC-005-02", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-02", to: "tests/test_rezervacie.py::test_SC_005_02_obsadeny_cas_nemozno_rezervovat", meaning: "Automatizovaný test overuje SC-005-02." }
+  - { from: "R-005", to: "SC-005-03", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-03", to: "tests/test_rezervacie.py::test_SC_005_03_viac_osob_ako_kapacita", meaning: "Automatizovaný test overuje SC-005-03." }
+  - { from: "R-005", to: "SC-005-04", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-04", to: "tests/test_rezervacie.py::test_SC_005_04_mimo_casu_alebo_dlhsie_ako_tri_hodiny", meaning: "Automatizovaný test overuje SC-005-04." }
+  - { from: "R-005", to: "SC-005-05", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-05", to: "tests/test_rezervacie.py::test_SC_005_05_viac_ako_pat_dni_dopredu", meaning: "Automatizovaný test overuje SC-005-05." }
+  - { from: "R-005", to: "SC-005-06", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-06", to: "tests/test_rezervacie.py::test_SC_005_06_student_zrusi_svoju_rezervaciu", meaning: "Automatizovaný test overuje SC-005-06." }
+  - { from: "R-005", to: "SC-005-07", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-07", to: "tests/test_rezervacie.py::test_SC_005_07_cudziu_rezervaciu_nemozno_zrusit", meaning: "Automatizovaný test overuje SC-005-07." }
+  - { from: "R-005", to: "SC-005-08", meaning: "Scenario overuje Requirement." }
+  - { from: "SC-005-08", to: "tests/test_rezervacie.py::test_SC_005_08_pri_nedostupnom_workzone_sa_rezervacia_nevytvori", meaning: "Automatizovaný test overuje SC-005-08." }
+  - { from: "BR-018", to: "tests/test_odovzdanie.py::test_BR_018_odovzdania_vidi_iba_autor", meaning: "Automatizovaný test overuje BR-018." }
+  - { from: "BR-015", to: "tests/test_odovzdanie.py::test_BR_015_subor_je_povinny", meaning: "Automatizovaný test overuje BR-015." }
+  - { from: "QR-007", to: "tests/test_odovzdanie.py::test_QR_007_odovzdava_iba_student", meaning: "Automatizovaný test overuje QR-007." }
+  - { from: "QR-008", to: "tests/test_odovzdanie.py::test_QR_008_obsah_suboru_nie_je_v_logu", meaning: "Automatizovaný test overuje QR-008." }
+  - { from: "Q-27", to: "tests/test_rezervacie.py::test_Q_27_opakovana_rezervacia_s_rovnakym_klucom", meaning: "Automatizovaný test overuje Q-27." }
+  - { from: "QR-007", to: "tests/test_rezervacie.py::test_QR_007_rezervuje_iba_student_a_neznama_miestnost", meaning: "Automatizovaný test overuje QR-007." }
+  - { from: "BR-009", to: "tests/test_spravy.py::test_BR_009_vyucujuci_nemoze_pisat_vyucujucemu_a_neznamy_ucastnik", meaning: "Automatizovaný test overuje BR-009." }
+  - { from: "QR-007", to: "tests/test_spravy.py::test_QR_007_bez_prihlasenia_a_bez_roly", meaning: "Automatizovaný test overuje QR-007." }
+  - { from: "QR-008", to: "tests/test_spravy.py::test_QR_008_text_spravy_nie_je_v_logu", meaning: "Automatizovaný test overuje QR-008." }
+  - { from: "BR-011", to: "tests/test_temy.py::test_BR_011_opakovana_volba_tej_istej_temy_nic_nezmeni", meaning: "Automatizovaný test overuje BR-011." }
+  - { from: "BR-013", to: "tests/test_temy.py::test_BR_013_nemozno_zmenit_ani_neexistujuca_tema", meaning: "Automatizovaný test overuje BR-013." }
+  - { from: "QR-007", to: "tests/test_temy.py::test_QR_007_temy_iba_pre_studenta", meaning: "Automatizovaný test overuje QR-007." }
+  - { from: "QR-009", to: "tests/test_temy.py::test_QR_009_pri_nedostupnom_uis_503", meaning: "Automatizovaný test overuje QR-009." }
+  - { from: "API-Spravy", to: "src/mobilna_brana/spravy.py", meaning: "AF-AgregaciaSpravATerminov – BR-008…BR-010." }
+  - { from: "API-Temy", to: "src/mobilna_brana/temy.py", meaning: "AF-IntegraciaUIS – BR-011…BR-013." }
+  - { from: "API-Odovzdanie", to: "src/mobilna_brana/odovzdanie.py", meaning: "AF-IntegraciaUIS – BR-014…BR-018." }
+  - { from: "API-Rezervacie", to: "src/mobilna_brana/rezervacie.py", meaning: "Zápis do Workzone – BR-019…BR-023." }
+  - { from: "ADR-005", to: "src/mobilna_brana/integracie.py", meaning: "Adaptéry IntegraciaUIS a IntegraciaWorkzone; testovacie náhrady v nahrady.py." }
+  - { from: "API-Spravy", to: "tests/test_contract.py::test_brana_ma_presne_operacie_vsetkych_contractov", meaning: "Implementácia má presne operácie approved contractu; každá odpoveď v testoch je overená voči schéme." }
+  - { from: "API-Temy", to: "tests/test_contract.py::test_brana_ma_presne_operacie_vsetkych_contractov", meaning: "Implementácia má presne operácie approved contractu; každá odpoveď v testoch je overená voči schéme." }
+  - { from: "API-Odovzdanie", to: "tests/test_contract.py::test_brana_ma_presne_operacie_vsetkych_contractov", meaning: "Implementácia má presne operácie approved contractu; každá odpoveď v testoch je overená voči schéme." }
+  - { from: "API-Rezervacie", to: "tests/test_contract.py::test_brana_ma_presne_operacie_vsetkych_contractov", meaning: "Implementácia má presne operácie approved contractu; každá odpoveď v testoch je overená voči schéme." }
