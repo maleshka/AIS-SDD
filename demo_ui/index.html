@@ -114,7 +114,7 @@
 
 <header>
   <h1>Moje štúdium – rozšírenie aplikácie</h1>
-  <span>Tickety (R-002): živé API-Tickets 0.1.0 · ostatné funkcie: ukážka s mock dátami</span>
+  <span>Živé API brány: tickety, správy, témy, odovzdanie, rezervácie (specification 0.4.0) · notifikácie: prototyp</span>
 </header>
 
 <main>
@@ -332,7 +332,15 @@ function renderNotif() {
   $("tNotif").textContent = `${all.length} upozornení`;
 }
 
-/* ---------- SPRÁVY ---------- */
+/* ---------- spoločné: živé API brány (specification 0.4.0) ---------- */
+const token = () => $("student").value;
+const mojeId = () => token() === "t-student-1" ? "stu-1" : "stu-2";
+const kluc = () => crypto.randomUUID();
+const chybaText = e => e && e.title
+  ? `${e.title}${e.detail ? ` – ${e.detail}` : ""}${e.pravidlo ? ` (pravidlo ${e.pravidlo})` : ""}`
+  : "Server nie je dostupný.";
+
+/* ---------- SPRÁVY: API-Spravy (R-001) ---------- */
 const VYUCUJUCI = [
   { id: "pn", meno: "Ing. Peter Novák", predmet: "Architektúra informačných systémov" },
   { id: "mk", meno: "Ing. Mária Kováčová", predmet: "Bakalársky projekt" },
@@ -346,204 +354,204 @@ const ODPOVEDE = [
   "Prídite prosím na konzultáciu vo štvrtok o 14:00.",
   "Rozumiem, podrobnosti vám pošlem do zajtra.",
 ];
-const konv = {
-  pn: { neprecitane: 1, spravy: [
-    { ja: true, text: "Dobrý deň, môžeme v zadaní použiť aj Technology Usage viewpoint?", cas: "Po 10:12", precitane: true },
-    { ja: false, text: "Dobrý deň, áno. Uveďte ho v prílohe dokumentácie.", cas: "Po 10:47" },
-    { ja: true, text: "Ďakujem. Konzultácia vo štvrtok o 14:00 platí?", cas: "9:02", precitane: true },
-    { ja: false, text: "Platí, miestnosť 3.15.", cas: "9:20" } ] },
-  mk: { neprecitane: 1, spravy: [
-    { ja: false, text: "Pošlite mi prosím osnovu práce do piatku.", cas: "včera" } ] },
-  jh: { neprecitane: 0, spravy: [
-    { ja: true, text: "Ďakujem za vysvetlenie normalizácie.", cas: "22. 11.", precitane: true } ] },
-  lb: { neprecitane: 0, spravy: [
-    { ja: true, text: "Dobrý deň, môžem prísť na konzultáciu?", cas: "18. 11.", precitane: true } ] },
-};
+let konverzacie = [], chatSpravy = [];
+const videne = {};                       // prečítanosť si pamätá iba ukážka (nie je v contracte)
 const inicialy = m => m.replace(/(Ing|doc|Mgr)\.\s*/g, "").split(" ").map(x => x[0]).join("").slice(0, 2);
-const vyucujuci = id => VYUCUJUCI.find(x => x.id === id);
+const vyucujuci = id => VYUCUJUCI.find(x => x.id === id) || { id, meno: id, predmet: "" };
+const casKratko = iso => {
+  const d = new Date(iso), dnes = new Date();
+  return d.toDateString() === dnes.toDateString() ? hhmm(d) : d.toLocaleDateString("sk-SK", { day: "numeric", month: "numeric" });
+};
+const neprecitane = k => k.poslednaSprava.odosielatelId !== mojeId() && videne[mojeId() + k.ucastnikId] !== k.poslednaSprava.id ? 1 : 0;
 
+async function nacitajKonverzacie() {
+  konverzacie = (await api(token(), "GET", "/konverzacie")).polozky;
+  renderKonverzacie();
+  if (aktualnyChat && aktivnaObrazovka() === "chat") await nacitajChat();
+}
 function renderKonverzacie() {
   const q = $("hladat").value.trim().toLowerCase();
-  const ids = Object.keys(konv).filter(id => !q || (vyucujuci(id).meno + " " + vyucujuci(id).predmet).toLowerCase().includes(q));
-  $("konverzacie").innerHTML = ids.length ? ids.map(id => {
-    const v = vyucujuci(id), k = konv[id], last = k.spravy[k.spravy.length - 1];
-    return `<div class="li" data-chat="${id}"><div class="av">${inicialy(v.meno)}</div>
-      <div style="flex:1;min-width:0"><div class="row"><b style="font-size:14px">${esc(v.meno)}</b><span class="meta">${esc(last.cas)}</span></div>
-      <div class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last.ja ? "Ty: " : ""}${esc(last.text)}</div></div>
-      ${k.neprecitane ? `<span class="new">${k.neprecitane}</span>` : ""}</div>`;
-  }).join("") : `<div class="empty">Nič sa nenašlo.</div>`;
-  const spolu = Object.values(konv).reduce((a, k) => a + k.neprecitane, 0);
+  const zoznam = konverzacie.filter(k => !q || (vyucujuci(k.ucastnikId).meno + " " + vyucujuci(k.ucastnikId).predmet).toLowerCase().includes(q));
+  $("konverzacie").innerHTML = zoznam.length ? zoznam.map(k => {
+    const v = vyucujuci(k.ucastnikId), last = k.poslednaSprava, n = neprecitane(k);
+    return `<div class="li" data-chat="${esc(k.ucastnikId)}"><div class="av">${esc(inicialy(v.meno))}</div>
+      <div style="flex:1;min-width:0"><div class="row"><b style="font-size:14px">${esc(v.meno)}</b><span class="meta">${esc(casKratko(last.casOdoslania))}</span></div>
+      <div class="meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last.odosielatelId === mojeId() ? "Ty: " : ""}${esc(last.text)}</div></div>
+      ${n ? `<span class="new">${n}</span>` : ""}</div>`;
+  }).join("") : `<div class="empty">${q ? "Nič sa nenašlo." : "Zatiaľ žiadne konverzácie."}</div>`;
+  const spolu = konverzacie.reduce((a, k) => a + neprecitane(k), 0);
   $("tSpravy").textContent = spolu ? `${spolu} neprečítané` : "všetko prečítané";
   $("dotSpravy").textContent = spolu; $("dotSpravy").style.display = spolu ? "block" : "none";
 }
 $("hladat").oninput = renderKonverzacie;
 $("konverzacie").onclick = e => { const li = e.target.closest("[data-chat]"); if (li) otvorChat(li.dataset.chat); };
 
-function otvorChat(id) {
+async function otvorChat(id) {
   aktualnyChat = { id, ...vyucujuci(id) };
-  konv[id].neprecitane = 0;
-  renderChat(); renderKonverzacie(); go("chat");
+  chatSpravy = []; renderChat(); go("chat");
+  try { await nacitajChat(); } catch (e) { toast(chybaText(e), false); }
+}
+async function nacitajChat() {
+  const id = aktualnyChat.id;
+  const data = await api(token(), "GET", `/konverzacie/${encodeURIComponent(id)}/spravy`);
+  if (!aktualnyChat || aktualnyChat.id !== id) return;
+  const zmena = data.polozky.length !== chatSpravy.length;
+  chatSpravy = data.polozky;
+  if (chatSpravy.length) videne[mojeId() + id] = chatSpravy[chatSpravy.length - 1].id;
+  if (zmena) { renderChat(); renderKonverzacie(); }
 }
 function renderChat() {
-  const k = konv[aktualnyChat.id];
-  $("msgs").innerHTML = k.spravy.map(s =>
-    `<div class="bubble ${s.ja ? "me" : "them"}">${esc(s.text)}</div><div class="time ${s.ja ? "r" : ""}">${esc(s.cas)}${s.ja && s.precitane ? " · prečítané" : ""}</div>`).join("");
+  $("msgs").innerHTML = chatSpravy.map(s => {
+    const ja = s.odosielatelId === mojeId();
+    return `<div class="bubble ${ja ? "me" : "them"}">${esc(s.text)}</div><div class="time ${ja ? "r" : ""}">${esc(casKratko(s.casOdoslania))}</div>`;
+  }).join("");
   $("scroll").scrollTop = 1e6;
 }
 const chatOtvoreny = id => aktualnyChat && aktualnyChat.id === id && aktivnaObrazovka() === "chat";
-function odosliSpravu(id, text) {
-  const k = konv[id];
-  const sprava = { ja: true, text, cas: hhmm(new Date()) };
-  k.spravy.push(sprava);
-  if (chatOtvoreny(id)) renderChat();
-  renderKonverzacie();
-  setTimeout(() => {
-    sprava.precitane = true;
-    if (chatOtvoreny(id)) { renderChat(); $("typing").style.display = "block"; $("scroll").scrollTop = 1e6; }
-  }, 900);
-  setTimeout(() => {
+async function odosliSpravu(id, text) {
+  await api(token(), "POST", `/konverzacie/${encodeURIComponent(id)}/spravy`, { text }, { "Idempotency-Key": kluc() });
+  if (chatOtvoreny(id)) await nacitajChat();
+  await nacitajKonverzacie();
+  // vyučujúci v ukážke odpovie cez to isté API so svojím tokenom (Účastník komunikácie, Q-25)
+  const student = mojeId();
+  setTimeout(() => { if (chatOtvoreny(id)) { $("typing").style.display = "block"; $("scroll").scrollTop = 1e6; } }, 900);
+  setTimeout(async () => {
     $("typing").style.display = "none";
-    const v = vyucujuci(id);
-    k.spravy.push({ ja: false, text: ODPOVEDE[Math.floor(Math.random() * ODPOVEDE.length)], cas: hhmm(new Date()) });
-    if (chatOtvoreny(id)) renderChat();
-    else { k.neprecitane++; toast(`Nová správa od ${esc(v.meno)}`); }
-    pridajNotif(`Nová správa: ${v.meno}`);
-    renderKonverzacie();
+    try {
+      await api("t-" + id, "POST", `/konverzacie/${student}/spravy`, { text: ODPOVEDE[Math.floor(Math.random() * ODPOVEDE.length)] }, { "Idempotency-Key": kluc() });
+      if (student !== mojeId()) return;
+      if (!chatOtvoreny(id)) toast(`Nová správa od ${esc(vyucujuci(id).meno)}`);
+      pridajNotif(`Nová správa: ${vyucujuci(id).meno}`);
+      await nacitajKonverzacie();
+    } catch (e) {}
   }, 2600);
 }
-function chatOdoslat() {
+async function chatOdoslat() {
   const t = $("chatText").value.trim();
   if (!t) return;
   $("chatText").value = "";
-  odosliSpravu(aktualnyChat.id, t);
+  try { await odosliSpravu(aktualnyChat.id, t); } catch (e) { $("chatText").value = t; toast(chybaText(e), false); }
 }
 $("chatSend").onclick = chatOdoslat;
 $("chatText").onkeydown = e => { if (e.key === "Enter") chatOdoslat(); };
 
 $("nsKomu").innerHTML = VYUCUJUCI.map(v => `<option value="${v.id}">${esc(v.meno)} – ${esc(v.predmet)}</option>`).join("");
-$("nsOdoslat").onclick = () => {
+$("nsOdoslat").onclick = async () => {
   const id = $("nsKomu").value, t = $("nsText").value.trim();
-  if (!t) return showErr("nsErr", "Napíš text správy.");
+  if (!t) return showErr("nsErr", "Napíš text správy (pravidlo BR-008).");
   showErr("nsErr", "");
-  if (!konv[id]) konv[id] = { neprecitane: 0, spravy: [] };
-  $("nsText").value = "";
-  aktualnyChat = { id, ...vyucujuci(id) };
-  go("chat");
-  odosliSpravu(id, t);
-  renderChat();
+  try {
+    aktualnyChat = { id, ...vyucujuci(id) };
+    await odosliSpravu(id, t);
+    $("nsText").value = "";
+    go("chat"); await nacitajChat(); renderChat();
+  } catch (e) { showErr("nsErr", chybaText(e)); }
 };
 
-/* ---------- TÉMY ---------- */
-const temy = [
-  { id: 1, nazov: "Mobilná aplikácia pre rezervácie", veduci: "Ing. Mária Kováčová", kap: 1, obs: 0, popis: "Návrh a implementácia mobilného klienta s napojením na existujúce API." },
-  { id: 2, nazov: "Analýza logov pomocou ML", veduci: "doc. Ing. Ján Horváth", kap: 2, obs: 2, popis: "Detekcia anomálií v aplikačných logoch pomocou strojového učenia." },
-  { id: 3, nazov: "Chatbot pre študijné oddelenie", veduci: "Ing. Peter Novák", kap: 1, obs: 0, popis: "Asistent, ktorý odpovedá na časté otázky študentov." },
-  { id: 4, nazov: "Vizualizácia ArchiMate modelov", veduci: "Ing. Lucia Bieliková", kap: 2, obs: 1, popis: "Webový nástroj na prehliadanie ArchiMate modelov exportovaných zo Sparx EA." },
-];
-let mojaTema = null, otvorenyDetail = null;
+/* ---------- TÉMY: API-Temy (R-003) ---------- */
+let temy = [], mojaTema = null, otvorenyDetail = null;
+const datumKratko = iso => new Date(iso).toLocaleDateString("sk-SK", { day: "numeric", month: "numeric" });
+async function nacitajTemy() {
+  const [zoznam, moja] = await Promise.all([api(token(), "GET", "/temy"), api(token(), "GET", "/temy/moja")]);
+  temy = zoznam.polozky; mojaTema = moja.tema ? moja.tema.id : null;
+  renderTemy();
+}
 function renderTemy() {
   const zoradene = [...temy].sort((a, b) => (b.id === mojaTema) - (a.id === mojaTema));
+  const mojaOtvorena = !mojaTema || (temy.find(t => t.id === mojaTema) || {}).otvorena;
   $("zoznamTem").innerHTML = zoradene.map(t => {
-    const moja = t.id === mojaTema, obs = t.obs + (moja ? 1 : 0), plna = obs >= t.kap && !moja;
-    const stav = moja ? badge("Prihlásená", "ok") : plna ? badge("Obsadená", "grey") : badge("Voľná", "accent");
+    const moja = t.id === mojaTema, plna = t.obsadenost >= t.kapacita && !moja;
+    const stav = moja ? badge("Prihlásená", "ok") : !t.otvorena ? badge("Uzavretá", "grey") : plna ? badge("Obsadená", "grey") : badge("Voľná", "accent");
+    const akcia = moja ? (t.otvorena ? `<button class="sm danger" data-odhlasit="1">Odhlásiť sa</button>` : "")
+      : (plna || !t.otvorena || !mojaOtvorena) ? "" : `<button class="sm" data-prihlasit="${t.id}">${mojaTema ? "Zmeniť na túto tému" : "Prihlásiť sa"}</button>`;
     return `<div class="card" style="${moja ? "border-color:var(--accent)" : ""}">
       <div class="row"><h3>${esc(t.nazov)}</h3>${stav}</div>
-      <p class="meta">Vedúci: ${esc(t.veduci)} · obsadenosť ${obs}/${t.kap}</p>
+      <p class="meta">Vedúci: ${esc(t.veduci)} · obsadenosť ${t.obsadenost}/${t.kapacita} · prihlasovanie do ${datumKratko(t.terminPrihlasovania)}</p>
       ${otvorenyDetail === t.id ? `<p style="font-size:13px">${esc(t.popis)}</p>` : ""}
       <div class="row" style="justify-content:flex-end;margin-top:6px">
-        <button class="sm ghost" data-detail="${t.id}">${otvorenyDetail === t.id ? "Skryť" : "Detail"}</button>
-        ${moja ? `<button class="sm danger" data-odhlasit="${t.id}">Odhlásiť sa</button>`
-          : plna ? "" : `<button class="sm" data-prihlasit="${t.id}">${mojaTema ? "Zmeniť na túto tému" : "Prihlásiť sa"}</button>`}
+        <button class="sm ghost" data-detail="${t.id}">${otvorenyDetail === t.id ? "Skryť" : "Detail"}</button>${akcia}
       </div></div>`;
   }).join("");
   const m = temy.find(t => t.id === mojaTema);
+  const termin = temy.filter(t => t.otvorena).map(t => t.terminPrihlasovania).sort()[0];
   $("mojaTema").innerHTML = m ? `<div class="row"><h3>${esc(m.nazov)}</h3>${badge("Prihlásená", "ok")}</div><p class="meta">Vedúci: ${esc(m.veduci)}</p>`
-    : `<div class="row"><h3>Zatiaľ bez témy</h3>${badge("do 5. 12.", "warn")}</div><p class="meta">Vyber si tému bakalárskeho projektu</p>`;
-  $("tTemy").textContent = m ? "prihlásená" : "otvorené do 5. 12.";
+    : `<div class="row"><h3>Zatiaľ bez témy</h3>${termin ? badge("do " + datumKratko(termin), "warn") : ""}</div><p class="meta">Vyber si tému bakalárskeho projektu</p>`;
+  $("tTemy").textContent = m ? "prihlásená" : termin ? `otvorené do ${datumKratko(termin)}` : "prihlasovanie uzavreté";
 }
-$("zoznamTem").onclick = e => {
+$("zoznamTem").onclick = async e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.detail) otvorenyDetail = otvorenyDetail === +b.dataset.detail ? null : +b.dataset.detail;
-  if (b.dataset.prihlasit) {
-    const t = temy.find(x => x.id === +b.dataset.prihlasit);
-    if (mojaTema && !confirm(`Zmeniť tému na „${t.nazov}“? Z pôvodnej témy budeš odhlásená.`)) return;
-    mojaTema = t.id; toast(`Prihlásená na tému „${esc(t.nazov)}“.`); pridajNotif(`Prihlásenie na tému: ${t.nazov}`);
-  }
-  if (b.dataset.odhlasit) { mojaTema = null; toast("Odhlásená z témy."); }
-  renderTemy();
+  try {
+    if (b.dataset.detail) { otvorenyDetail = otvorenyDetail === b.dataset.detail ? null : b.dataset.detail; return renderTemy(); }
+    if (b.dataset.prihlasit) {
+      const t = temy.find(x => x.id === b.dataset.prihlasit);
+      if (mojaTema && !confirm(`Zmeniť tému na „${t.nazov}“? Z pôvodnej témy budeš odhlásená.`)) return;
+      await api(token(), "PUT", "/temy/moja", { temaId: t.id });
+      toast(`Prihlásená na tému „${esc(t.nazov)}“.`); pridajNotif(`Prihlásenie na tému: ${t.nazov}`);
+    }
+    if (b.dataset.odhlasit) { await api(token(), "DELETE", "/temy/moja"); toast("Odhlásená z témy."); }
+  } catch (err) { toast(chybaText(err), false); }
+  await nacitajTemy().catch(() => {});
 };
 
-/* ---------- ODOVZDANIE ---------- */
-const ZADANIA = [
-  { id: "ais2", nazov: "Zadanie 2 – SDD balík", predmet: "Architektúra informačných systémov", vyucujuci: "Ing. Peter Novák",
-    termin: new Date(2026, 11, 7, 23, 59), popis: "Odovzdajte SDD balík pre jednu vybranú funkcionalitu.", typy: ["pdf", "zip"], maxMB: 50 },
-  { id: "dbs", nazov: "Projekt – fáza 2: fyzický model", predmet: "Databázové systémy", vyucujuci: "Ing. Mária Kováčová",
-    termin: new Date(2026, 11, 10, 12, 0), popis: "Odovzdajte fyzický model databázy a SQL skripty na vytvorenie schémy.", typy: ["pdf", "sql", "zip"], maxMB: 20 },
-  { id: "ais1", nazov: "Zadanie 1 – Layered Viewpoint", predmet: "Architektúra informačných systémov", vyucujuci: "Ing. Peter Novák",
-    termin: new Date(2026, 10, 9, 23, 59), popis: "Odovzdajte model AS IS a TO BE v ArchiMate.", typy: ["pdf"], maxMB: 50 },
-  { id: "psi", nazov: "Domáca úloha 3 – UML", predmet: "Princípy softvérového inžinierstva", vyucujuci: "doc. Ing. Ján Horváth",
-    termin: new Date(2026, 10, 20, 23, 59), popis: "Diagram tried a sekvenčný diagram pre zvolený prípad použitia.", typy: ["pdf"], maxMB: 10 },
-];
-const odovzdania = {
-  ais1: [{ subor: "zadanie1.pdf", velkost: "2,4 MB", kedy: "4. 11. 21:37", cislo: "2026-1104-0381" }],
-  psi:  [{ subor: "uml_du3.pdf", velkost: "860 kB", kedy: "20. 11. 18:05", cislo: "2026-1120-5512" }],
-};
-let subor = null, aktZadanie = null;
+/* ---------- ODOVZDANIE: API-Odovzdanie (R-004) ---------- */
+let miesta = [], subor = null, aktZadanie = null, aktVerzie = [];
 const velkost = b => b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " kB";
-const terminText = d => `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-const otvorene = z => z.termin > new Date();
+const terminText = iso => { const d = new Date(iso); return `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const typyText = z => z.povoleneTypy.map(t => t.toUpperCase()).join(", ");
+const maxText = z => velkost(z.maxVelkostBajtov);
 const zostavaText = z => {
-  const h = (z.termin - new Date()) / 36e5;
+  const h = (new Date(z.termin) - new Date()) / 36e5;
   if (h < 24) return `zostáva ${Math.max(1, Math.floor(h))} h`;
   const d = Math.floor(h / 24);
   return `o ${d} ${d === 1 ? "deň" : d < 5 ? "dni" : "dní"}`;
 };
 function stavZadania(z) {
-  const o = odovzdania[z.id];
-  if (o && o.length) return badge("Odovzdané", "ok");
-  return otvorene(z) ? badge(zostavaText(z), "warn") : badge("Neodovzdané", "zamietnuty");
+  if (z.aktualneOdovzdanie) return badge("Odovzdané", "ok");
+  return z.otvorene ? badge(zostavaText(z), "warn") : badge("Neodovzdané", "zamietnuty");
 }
 function kartaZadania(z) {
-  const o = odovzdania[z.id], posl = o && o[0];
+  const o = z.aktualneOdovzdanie;
   return `<div class="card click" data-zadanie="${z.id}">
     <div class="row"><h3>${esc(z.nazov)}</h3>${stavZadania(z)}</div>
     <p class="meta">${esc(z.predmet)}</p>
-    <p class="meta">Termín ${terminText(z.termin)}${posl ? ` · odovzdané ${esc(posl.kedy)}${o.length > 1 ? ` (${o.length}. verzia)` : ""}` : ""}</p></div>`;
+    <p class="meta">Termín ${terminText(z.termin)}${o ? ` · odovzdané ${esc(cas(o.casOdovzdania))}${o.verzia > 1 ? ` (${o.verzia}. verzia)` : ""}` : ""}</p></div>`;
+}
+async function nacitajOdovzdania() {
+  miesta = (await api(token(), "GET", "/miesta-odovzdania")).polozky;
+  renderOdovzdania();
 }
 function renderOdovzdania() {
-  const otv = ZADANIA.filter(otvorene).sort((a, b) => a.termin - b.termin);
-  const uzav = ZADANIA.filter(z => !otvorene(z)).sort((a, b) => b.termin - a.termin);
+  const otv = miesta.filter(z => z.otvorene).sort((a, b) => a.termin.localeCompare(b.termin));
+  const uzav = miesta.filter(z => !z.otvorene).sort((a, b) => b.termin.localeCompare(a.termin));
   $("zadaniaOtvorene").innerHTML = otv.length ? otv.map(kartaZadania).join("") : `<div class="empty">Žiadne otvorené odovzdania.</div>`;
   $("zadaniaUzavrete").innerHTML = uzav.map(kartaZadania).join("");
-  // štúdium: história odovzdaní
-  const hist = ZADANIA.flatMap(z => (odovzdania[z.id] || []).map((h, i) => ({ ...h, z, i })));
-  $("historiaOdovzdani").innerHTML = hist.map(h =>
-    `<div class="card click" data-zadanie="${h.z.id}"><div class="row"><h3>${esc(h.z.nazov)}</h3>${badge(h.i === 0 ? "Odovzdané" : "Staršia verzia", h.i === 0 ? "ok" : "grey")}</div><p class="meta">${esc(h.subor)} · ${esc(h.kedy)} · č. ${esc(h.cislo)}</p></div>`).join("");
+  // štúdium: posledné odovzdania
+  $("historiaOdovzdani").innerHTML = miesta.filter(z => z.aktualneOdovzdanie).map(z => { const o = z.aktualneOdovzdanie; return `
+    <div class="card click" data-zadanie="${z.id}"><div class="row"><h3>${esc(z.nazov)}</h3>${badge(o.verzia > 1 ? `Odovzdané · ${o.verzia}. verzia` : "Odovzdané", "ok")}</div><p class="meta">${esc(o.nazovSuboru)} · ${esc(cas(o.casOdovzdania))} · č. ${esc(o.cisloPotvrdenia)}</p></div>`; }).join("");
   // domov + dlaždice
-  const chyba = otv.filter(z => !(odovzdania[z.id] || []).length);
-  const naj = chyba[0];
+  const chyba = otv.filter(z => !z.aktualneOdovzdanie), naj = chyba[0];
   $("homeZadanie").innerHTML = naj ? `<div class="card click" data-zadanie="${naj.id}"><div class="row"><h3>Odovzdanie: ${esc(naj.nazov)}</h3>${stavZadania(naj)}</div><p class="meta">${esc(naj.predmet)} · termín ${terminText(naj.termin)}</p></div>` : "";
   const t = chyba.length ? `${chyba.length} ${chyba.length === 1 ? "čaká" : "čakajú"} na odovzdanie` : "všetko odovzdané";
   $("tOdovzdanie").textContent = t; $("tOdovzdanie2").textContent = t;
 }
-function otvorZadanie(id) {
-  const z = ZADANIA.find(x => x.id === id); if (!z) return;
-  aktZadanie = z; subor = null; $("subor").value = ""; $("poznamka").value = ""; showErr("odovzdatErr", ""); renderSubor();
+async function otvorZadanie(id) {
+  let z;
+  try { z = await api(token(), "GET", `/miesta-odovzdania/${id}`); } catch (e) { return toast(chybaText(e), false); }
+  aktZadanie = z; aktVerzie = z.verzie; subor = null; $("subor").value = ""; $("poznamka").value = ""; showErr("odovzdatErr", ""); renderSubor();
   const v = document.querySelector('.view[data-view="zadanie"]');
   v.dataset.title = z.nazov; v.dataset.sub = `${z.predmet} · termín ${terminText(z.termin)}`;
   $("zBadge").innerHTML = stavZadania(z);
-  $("zPopis").textContent = z.popis;
-  $("zPravidla").textContent = `Povolené: ${z.typy.map(t => t.toUpperCase()).join(", ")} · max. ${z.maxMB} MB · vyučujúci ${z.vyucujuci}`;
-  $("zTypy").textContent = z.typy.map(t => t.toUpperCase()).join(", ") + `, max. ${z.maxMB} MB`;
-  $("subor").accept = z.typy.map(t => "." + t).join(",");
-  const o = odovzdania[z.id] || [];
-  $("zPredosle").innerHTML = o.length ? `<div class="sec">Odovzdané verzie</div>` + o.map((h, i) =>
-    `<div class="file"><svg class="i" style="color:var(--accent)"><use href="#i-file"/></svg><div><b style="font-size:14px">${esc(h.subor)}</b><div class="meta">${esc(h.velkost || "")} · ${esc(h.kedy)} · č. ${esc(h.cislo)}</div></div>${i === 0 ? `<span style="margin-left:auto">${badge("Aktuálna", "ok")}</span>` : ""}</div>`).join("") : "";
-  const otv = otvorene(z);
-  $("zSekcia").textContent = otv ? (o.length ? "Odovzdať novú verziu" : "Tvoje odovzdanie") : "Odovzdávanie je uzavreté";
+  $("zPopis").textContent = z.predmet;
+  $("zPravidla").textContent = `Povolené: ${typyText(z)} · max. ${maxText(z)} (pravidlo BR-015)`;
+  $("zTypy").textContent = `${typyText(z)}, max. ${maxText(z)}`;
+  $("subor").accept = z.povoleneTypy.map(t => "." + t).join(",");
+  $("zPredosle").innerHTML = aktVerzie.length ? `<div class="sec">Odovzdané verzie</div>` + aktVerzie.map(h =>
+    `<div class="file"><svg class="i" style="color:var(--accent)"><use href="#i-file"/></svg><div><b style="font-size:14px">${esc(h.nazovSuboru)}</b><div class="meta">${velkost(h.velkostBajtov)} · ${esc(cas(h.casOdovzdania))} · č. ${esc(h.cisloPotvrdenia)}</div></div>${h.aktualna ? `<span style="margin-left:auto">${badge("Aktuálna", "ok")}</span>` : ""}</div>`).join("") : "";
+  const otv = z.otvorene;
+  $("zSekcia").textContent = otv ? (aktVerzie.length ? "Odovzdať novú verziu" : "Tvoje odovzdanie") : "Odovzdávanie je uzavreté (BR-014)";
   ["drop", "vybranySubor", "poznamka", "odovzdat"].forEach(i => $(i).style.display = otv ? "" : "none");
   document.querySelector('label[for="poznamka"]').style.display = otv ? "" : "none";
-  $("odovzdat").textContent = o.length ? "Odovzdať novú verziu" : "Odovzdať";
+  $("odovzdat").textContent = aktVerzie.length ? "Odovzdať novú verziu" : "Odovzdať";
   go("zadanie");
 }
 document.addEventListener("click", e => {
@@ -553,11 +561,8 @@ function renderSubor() {
   $("vybranySubor").innerHTML = subor ? `<div class="file"><svg class="i" style="color:var(--accent)"><use href="#i-file"/></svg>
     <div><b style="font-size:14px">${esc(subor.name)}</b><div class="meta">${velkost(subor.size)}</div></div><span class="x" id="zmazSubor">Odstrániť</span></div>` : "";
 }
-function vyberSubor(f) {
+function vyberSubor(f) {          // typ a veľkosť overí aj brána (BR-015); tu iba skorá spätná väzba
   if (!f || !aktZadanie) return;
-  const ext = (f.name.split(".").pop() || "").toLowerCase();
-  if (!aktZadanie.typy.includes(ext)) return showErr("odovzdatErr", `Povolené sú iba súbory ${aktZadanie.typy.map(t => t.toUpperCase()).join(", ")}.`);
-  if (f.size > aktZadanie.maxMB * 1048576) return showErr("odovzdatErr", `Súbor je väčší ako ${aktZadanie.maxMB} MB.`);
   showErr("odovzdatErr", ""); subor = f; renderSubor();
 }
 $("drop").onclick = () => $("subor").click();
@@ -566,52 +571,56 @@ $("drop").ondragover = e => { e.preventDefault(); $("drop").style.borderColor = 
 $("drop").ondragleave = () => $("drop").style.borderColor = "";
 $("drop").ondrop = e => { e.preventDefault(); $("drop").style.borderColor = ""; vyberSubor(e.dataTransfer.files[0]); };
 $("vybranySubor").onclick = e => { if (e.target.id === "zmazSubor") { subor = null; $("subor").value = ""; renderSubor(); } };
-$("odovzdat").onclick = () => {
+const base64 = f => new Promise((ok, zle) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = zle; r.readAsDataURL(f); });
+$("odovzdat").onclick = async () => {
   const z = aktZadanie;
-  if (!z || !otvorene(z)) return showErr("odovzdatErr", "Termín odovzdania uplynul.");
-  if (!subor) return showErr("odovzdatErr", "Najprv vyber súbor na odovzdanie.");
-  const d = new Date();
-  const cislo = `2026-${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(Math.random() * 9000) + 1000}`;
-  const zaznam = { subor: subor.name, velkost: velkost(subor.size),
-    kedy: d.toLocaleString("sk-SK", {day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}), cislo };
-  (odovzdania[z.id] = odovzdania[z.id] || []).unshift(zaznam);
-  const verzia = odovzdania[z.id].length;
-  $("potvrdenieOdovzdania").innerHTML = `
-    <div class="kv"><span>Zadanie</span><b>${esc(z.nazov)}</b></div>
-    <div class="kv"><span>Predmet</span><b>${esc(z.predmet)}</b></div>
-    <div class="kv"><span>Súbor</span><b>${esc(zaznam.subor)} (${zaznam.velkost})</b></div>
-    <div class="kv"><span>Verzia</span><b>${verzia}.</b></div>
-    <div class="kv"><span>Odovzdané</span><b>${esc(zaznam.kedy)}</b></div>
-    <div class="kv"><span>Číslo potvrdenia</span><b>${cislo}</b></div>`;
-  subor = null; $("subor").value = ""; $("poznamka").value = ""; renderSubor(); renderOdovzdania();
-  pridajNotif(`Odovzdanie potvrdené: ${z.nazov} (${cislo})`);
-  go("odovzdane");
+  if (!z) return;
+  if (!subor) return showErr("odovzdatErr", "Najprv vyber súbor na odovzdanie (pravidlo BR-015).");
+  $("odovzdat").disabled = true;
+  try {
+    const poznamka = $("poznamka").value.trim();
+    const o = await api(token(), "POST", `/miesta-odovzdania/${z.id}/odovzdania`,
+      { nazovSuboru: subor.name, obsahBase64: await base64(subor), ...(poznamka ? { poznamka } : {}) }, { "Idempotency-Key": kluc() });
+    $("potvrdenieOdovzdania").innerHTML = `
+      <div class="kv"><span>Zadanie</span><b>${esc(z.nazov)}</b></div>
+      <div class="kv"><span>Predmet</span><b>${esc(z.predmet)}</b></div>
+      <div class="kv"><span>Súbor</span><b>${esc(o.nazovSuboru)} (${velkost(o.velkostBajtov)})</b></div>
+      <div class="kv"><span>Verzia</span><b>${o.verzia}.</b></div>
+      <div class="kv"><span>Odovzdané</span><b>${esc(cas(o.casOdovzdania))}</b></div>
+      <div class="kv"><span>Číslo potvrdenia</span><b>${esc(o.cisloPotvrdenia)}</b></div>`;
+    subor = null; $("subor").value = ""; $("poznamka").value = ""; renderSubor();
+    pridajNotif(`Odovzdanie potvrdené: ${z.nazov} (${o.cisloPotvrdenia})`);
+    await nacitajOdovzdania();
+    go("odovzdane");
+  } catch (e) { showErr("odovzdatErr", chybaText(e)); }
+  finally { $("odovzdat").disabled = false; }
 };
 
-/* ---------- REZERVÁCIA ---------- */
-const MIESTNOSTI = [
-  { id: "2.40", nazov: "Študovňa 2.40", info: "6 miest · tabuľa, TV", kap: 6, obs: [9, 10, 14, 18] },
-  { id: "1.12", nazov: "Študovňa 1.12", info: "4 miesta · tabuľa", kap: 4, obs: [8, 12, 13, 16, 17] },
-  { id: "3.05", nazov: "Zasadačka 3.05", info: "10 miest · projektor", kap: 10, obs: [10, 11, 15] },
-];
+/* ---------- REZERVÁCIA: API-Rezervacie (R-005) ---------- */
+let miestnosti = [], rezervacie = [], obsadeneHodiny = new Set(), vybrate = [];
 const HODINY = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
-const dni = [...Array(5)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i + 1); return d; });
-const datumText = d => d.toLocaleDateString("sk-SK", { weekday: "short", day: "numeric", month: "numeric" });
-const rezervacie = [{ id: 1, miestnost: "Študovňa 1.12", datum: datumText(dni[0]), od: 15, do: 17, osoby: 3 }];
-let vybrate = [];
-$("rDatum").innerHTML = dni.map((d, i) => `<option value="${i}">${d.toLocaleDateString("sk-SK", { weekday: "long", day: "numeric", month: "numeric" })}</option>`).join("");
-$("rMiestnost").innerHTML = MIESTNOSTI.map(m => `<option value="${m.id}">${m.nazov} · ${m.info}</option>`).join("");
-function obsadene() {
-  const m = MIESTNOSTI.find(x => x.id === $("rMiestnost").value), den = +$("rDatum").value;
-  const obs = new Set(m.obs.map(h => HODINY[(HODINY.indexOf(h) + den * 3) % HODINY.length]));
-  const datum = datumText(dni[den]);
-  rezervacie.filter(r => r.miestnost === m.nazov && r.datum === datum).forEach(r => { for (let h = r.od; h < r.do; h++) obs.add(h); });
-  return obs;
+const isoDen = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dni = [...Array(5)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; });   // dnes + 4 dni (BR-020)
+const datumText = iso => new Date(iso + "T12:00:00").toLocaleDateString("sk-SK", { weekday: "short", day: "numeric", month: "numeric" });
+const nazovMiestnosti = id => (miestnosti.find(m => m.id === id) || { nazov: id }).nazov;
+$("rDatum").innerHTML = dni.map(d => `<option value="${isoDen(d)}">${d.toLocaleDateString("sk-SK", { weekday: "long", day: "numeric", month: "numeric" })}</option>`).join("");
+async function nacitajMiestnosti() {
+  miestnosti = (await api(token(), "GET", "/miestnosti")).polozky;
+  const vybrana = $("rMiestnost").value;
+  $("rMiestnost").innerHTML = miestnosti.map(m => `<option value="${m.id}">${esc(m.nazov)} · ${m.kapacita} miest</option>`).join("");
+  if (vybrana) $("rMiestnost").value = vybrana;
+}
+async function nacitajObsadenost() {
+  if (!$("rMiestnost").value) return;
+  const o = await api(token(), "GET", `/miestnosti/${encodeURIComponent($("rMiestnost").value)}/obsadenost?datum=${$("rDatum").value}`);
+  obsadeneHodiny = new Set(o.obsadeneHodiny);
+  renderSloty();
 }
 function renderSloty() {
-  const obs = obsadene();
-  vybrate = vybrate.filter(h => !obs.has(h));
-  $("sloty").innerHTML = HODINY.map(h => `<div class="slot ${obs.has(h) ? "busy" : vybrate.includes(h) ? "sel" : ""}" data-h="${h}">${h}:00</div>`).join("");
+  const teraz = new Date(), dnes = $("rDatum").value === isoDen(teraz);
+  const busy = h => obsadeneHodiny.has(h) || (dnes && h <= teraz.getHours());
+  vybrate = vybrate.filter(h => !busy(h));
+  $("sloty").innerHTML = HODINY.map(h => `<div class="slot ${busy(h) ? "busy" : vybrate.includes(h) ? "sel" : ""}" data-h="${h}">${h}:00</div>`).join("");
   $("vyber").textContent = vybrate.length ? `Vybraté: ${Math.min(...vybrate)}:00 – ${Math.max(...vybrate) + 1}:00 · max. 3 hodiny` : "Vyber 1 – 3 hodiny za sebou.";
 }
 $("sloty").onclick = e => {
@@ -622,36 +631,49 @@ $("sloty").onclick = e => {
   else vybrate = [h];
   showErr("rezErr", ""); renderSloty();
 };
-$("rDatum").onchange = $("rMiestnost").onchange = () => { vybrate = []; renderSloty(); };
-$("rezervovat").onclick = () => {
-  const m = MIESTNOSTI.find(x => x.id === $("rMiestnost").value), osoby = +$("rOsoby").value;
+$("rDatum").onchange = $("rMiestnost").onchange = () => { vybrate = []; nacitajObsadenost().catch(e => showErr("rezErr", chybaText(e))); };
+$("rezervovat").onclick = async () => {
+  const osoby = +$("rOsoby").value;
   if (!vybrate.length) return showErr("rezErr", "Vyber aspoň jednu voľnú hodinu.");
-  if (!osoby || osoby < 1) return showErr("rezErr", "Zadaj počet osôb.");
-  if (osoby > m.kap) return showErr("rezErr", `${m.nazov} má kapacitu ${m.kap} osôb.`);
-  const r = { id: Date.now(), miestnost: m.nazov, datum: datumText(dni[+$("rDatum").value]), od: Math.min(...vybrate), do: Math.max(...vybrate) + 1, osoby };
-  rezervacie.unshift(r);
-  $("potvrdenieRezervacie").innerHTML = `
-    <div class="kv"><span>Miestnosť</span><b>${esc(r.miestnost)}</b></div>
-    <div class="kv"><span>Dátum</span><b>${esc(r.datum)}</b></div>
-    <div class="kv"><span>Čas</span><b>${r.od}:00 – ${r.do}:00</b></div>
-    <div class="kv"><span>Počet osôb</span><b>${r.osoby}</b></div>`;
-  vybrate = []; renderSloty(); renderRezervacie();
-  pridajNotif(`Rezervácia potvrdená: ${r.miestnost}, ${r.datum} ${r.od}:00 – ${r.do}:00`);
-  go("rezervovane");
+  try {
+    const r = await api(token(), "POST", "/rezervacie", {
+      miestnostId: $("rMiestnost").value, datum: $("rDatum").value,
+      od: Math.min(...vybrate), do: Math.max(...vybrate) + 1, pocetOsob: osoby || 0 }, { "Idempotency-Key": kluc() });
+    $("potvrdenieRezervacie").innerHTML = `
+      <div class="kv"><span>Miestnosť</span><b>${esc(nazovMiestnosti(r.miestnostId))}</b></div>
+      <div class="kv"><span>Dátum</span><b>${esc(datumText(r.datum))}</b></div>
+      <div class="kv"><span>Čas</span><b>${r.od}:00 – ${r.do}:00</b></div>
+      <div class="kv"><span>Počet osôb</span><b>${r.pocetOsob}</b></div>`;
+    vybrate = [];
+    pridajNotif(`Rezervácia potvrdená: ${nazovMiestnosti(r.miestnostId)}, ${datumText(r.datum)} ${r.od}:00 – ${r.do}:00`);
+    await Promise.all([nacitajObsadenost(), nacitajRezervacie()]);
+    go("rezervovane");
+  } catch (e) { showErr("rezErr", chybaText(e)); nacitajObsadenost().catch(() => {}); }
 };
+async function nacitajRezervacie() {
+  rezervacie = (await api(token(), "GET", "/rezervacie")).polozky;
+  renderRezervacie();
+}
 function renderRezervacie() {
   $("mojeRezervacie").innerHTML = rezervacie.length ? rezervacie.map(r =>
-    `<div class="card"><div class="row"><h3>${esc(r.miestnost)}</h3>${badge("Potvrdená", "ok")}</div>
-     <div class="row"><p class="meta">${esc(r.datum)} · ${r.od}:00 – ${r.do}:00 · ${r.osoby} os.</p><button class="sm danger" data-zrusit="${r.id}">Zrušiť</button></div></div>`).join("")
+    `<div class="card"><div class="row"><h3>${esc(nazovMiestnosti(r.miestnostId))}</h3>${badge("Potvrdená", "ok")}</div>
+     <div class="row"><p class="meta">${esc(datumText(r.datum))} · ${r.od}:00 – ${r.do}:00 · ${r.pocetOsob} os.</p><button class="sm danger" data-zrusit="${r.id}">Zrušiť</button></div></div>`).join("")
     : `<div class="empty">Žiadne rezervácie.</div>`;
   $("tRezervacia").textContent = rezervacie.length ? `${rezervacie.length} aktívne` : "Workzone";
 }
-$("mojeRezervacie").onclick = e => {
+$("mojeRezervacie").onclick = async e => {
   const b = e.target.closest("[data-zrusit]"); if (!b) return;
-  const i = rezervacie.findIndex(r => r.id === +b.dataset.zrusit);
-  if (i < 0 || !confirm(`Zrušiť rezerváciu ${rezervacie[i].miestnost}?`)) return;
-  rezervacie.splice(i, 1); renderRezervacie(); renderSloty(); toast("Rezervácia zrušená.");
+  const r = rezervacie.find(x => x.id === b.dataset.zrusit);
+  if (!r || !confirm(`Zrušiť rezerváciu ${nazovMiestnosti(r.miestnostId)}?`)) return;
+  try { await api(token(), "DELETE", `/rezervacie/${r.id}`); toast("Rezervácia zrušená."); }
+  catch (err) { toast(chybaText(err), false); }
+  await Promise.all([nacitajRezervacie(), nacitajObsadenost()]).catch(() => {});
 };
+
+async function nacitajStudium() {
+  await nacitajMiestnosti();
+  await Promise.allSettled([nacitajKonverzacie(), nacitajTemy(), nacitajOdovzdania(), nacitajRezervacie(), nacitajObsadenost()]);
+}
 
 /* ---------- TICKETY: živé API-Tickets ---------- */
 async function api(token, method, path, body, extraHeaders = {}) {
@@ -659,7 +681,7 @@ async function api(token, method, path, body, extraHeaders = {}) {
   if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
   const r = await fetch("/api/v1" + path, opts);
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw data;
+  if (!r.ok) throw { status: r.status, ...data };
   return data;
 }
 const POLE = { predmet: "Predmet", popis: "Popis" };
@@ -706,14 +728,16 @@ async function nacitajTicketNotif() {
   notifSeen = all.length;
   renderNotif();
 }
-async function refresh() { try { await Promise.all([nacitajTickety(), nacitajTicketNotif()]); } catch (e) {} }
-$("student").onchange = refresh;
+async function refresh() {
+  await Promise.allSettled([nacitajTickety(), nacitajTicketNotif(), nacitajKonverzacie()]);
+}
+$("student").onchange = () => { aktualnyChat = null; vybrate = []; nacitajStudium(); refresh(); };
 
 /* ---------- štart ---------- */
-renderKonverzacie(); renderTemy(); renderOdovzdania(); renderSloty(); renderRezervacie(); renderNotif();
+renderNotif(); nacitajStudium();
 let start = location.hash.slice(1) || "domov";
 try { if (!location.hash) start = sessionStorage.getItem("view") || "domov"; } catch (e) {}
-if (start === "chat" && location.hash) { aktualnyChat = { id: "pn", ...vyucujuci("pn") }; konv.pn.neprecitane = 0; renderChat(); renderKonverzacie(); }
+if (start === "chat" && location.hash) { otvorChat("pn"); start = "chat"; }
 else if (["chat", "odovzdane", "rezervovane", "novaSprava", "zadanie"].includes(start)) start = start === "zadanie" ? "odovzdanie" : "domov";
 go(start);
 refresh();
