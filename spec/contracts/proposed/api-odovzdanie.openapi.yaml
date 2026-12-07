@@ -1,0 +1,330 @@
+openapi: 3.1.0
+info:
+  title: API-Odovzdanie – Odovzdanie zadaní (Mobilná brána)
+  version: 0.1.0
+  summary: HTTP contract pre AS-OdovzdanieZadani na rozhraní AIF-APIBrany.
+  description: 'Stav: **proposed** – DESIGN_CONTRACT 0.4.0, 2026-12-07; čaká na schválenie človekom.
+
+    Specification: 0.4.0 · Architecture baseline: B-01 · Requirement: R-004 · Application Service: AS-OdovzdanieZadani.
+
+
+    Pravidlá z approved contract-design-profile.yaml: OpenAPI 3.1, REST / HTTPS + JSON, base path `/api/v1`, camelCase JSON,
+    RFC 3339 UTC, UUID, chyby `application/problem+json`, `X-Correlation-ID`, `Idempotency-Key` pri vytvorení záznamu, bearer
+    token z existujúceho prihlásenia. Poskytuje AC-MobilnaBrana cez AIF-APIBrany (ADR-005).
+
+    '
+  x-status: proposed
+  x-specification-version: 0.4.0
+  x-requirement: R-004
+  x-contract-id: API-Odovzdanie
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Odovzdanie
+  description: AS-OdovzdanieZadani – miesta odovzdania a odovzdania študenta.
+paths:
+  /miesta-odovzdania:
+    get:
+      operationId: zoznamMiestOdovzdania
+      summary: Miesta odovzdania študenta s aktuálnym odovzdaním
+      x-sdd:
+        roles:
+        - ROLE-RiesitelZadania
+        rules:
+        - BR-014
+        - BR-018
+        scenarios:
+        - SC-004-01
+        business_process: BP-OdovzdanieZadania
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Otvorené aj uzavreté miesta; iba vlastné odovzdania (BR-018).
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - polozky
+                properties:
+                  polozky:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MiestoOdovzdania'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /miesta-odovzdania/{miestoId}:
+    get:
+      operationId: detailMiestaOdovzdania
+      summary: Detail miesta odovzdania so všetkými verziami
+      x-sdd:
+        roles:
+        - ROLE-RiesitelZadania
+        rules:
+        - BR-016
+        - BR-018
+        scenarios:
+        - SC-004-05
+        business_process: BP-OdovzdanieZadania
+      parameters:
+      - $ref: '#/components/parameters/MiestoId'
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Detail miesta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailMiesta'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '404':
+          $ref: '#/components/responses/Nenajdeny'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /miesta-odovzdania/{miestoId}/odovzdania:
+    post:
+      operationId: odovzdatZadanie
+      summary: Študent odovzdá súbor
+      description: Opakovanie s rovnakým Idempotency-Key a obsahom vráti pôvodné potvrdenie (SC-004-06).
+      x-sdd:
+        roles:
+        - ROLE-RiesitelZadania
+        rules:
+        - BR-014
+        - BR-015
+        - BR-016
+        - BR-017
+        scenarios:
+        - SC-004-01
+        - SC-004-02
+        - SC-004-03
+        - SC-004-04
+        - SC-004-05
+        - SC-004-06
+        - SC-004-07
+        business_process: BP-OdovzdanieZadania
+      parameters:
+      - $ref: '#/components/parameters/MiestoId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoveOdovzdanie'
+      responses:
+        '201':
+          description: Odovzdanie je prijaté ako aktuálna verzia; odpoveď je potvrdenie (BR-016, BR-017).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Odovzdanie'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '404':
+          $ref: '#/components/responses/Nenajdeny'
+        '409':
+          description: Miesto odovzdania je uzavreté (BR-014) alebo Idempotency-Key má iný obsah (Q-27).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Chýba súbor, nepovolený typ alebo prekročená veľkosť (BR-015).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token z existujúceho prihlásenia aplikácie Moje štúdium s identitou a rolou (Q-10a, Q-10b).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 128
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Kľúč odoslania od klienta; rovnaký kľúč nevytvorí druhý záznam (Q-27, QR-009).
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    MiestoId:
+      name: miestoId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 problem details; `pravidlo` uvádza ID porušeného pravidla.
+      required:
+      - type
+      - title
+      - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        pravidlo:
+          type: string
+        chybajuceUdaje:
+          type: array
+          items:
+            type: string
+    Odovzdanie:
+      type: object
+      description: DO-ZaznamOOdovzdani s údajmi o DO-Priloha (bez obsahu súboru).
+      required:
+      - id
+      - cisloPotvrdenia
+      - verzia
+      - aktualna
+      - nazovSuboru
+      - velkostBajtov
+      - casOdovzdania
+      properties:
+        id:
+          type: string
+          format: uuid
+        cisloPotvrdenia:
+          type: string
+          description: REP-PotvrdenieOOdovzdani (BR-017).
+        verzia:
+          type: integer
+          minimum: 1
+        aktualna:
+          type: boolean
+        nazovSuboru:
+          type: string
+        velkostBajtov:
+          type: integer
+          minimum: 1
+        poznamka:
+          type:
+          - string
+          - 'null'
+        casOdovzdania:
+          type: string
+          format: date-time
+    MiestoOdovzdania:
+      type: object
+      required:
+      - id
+      - nazov
+      - predmet
+      - termin
+      - povoleneTypy
+      - maxVelkostBajtov
+      - otvorene
+      - aktualneOdovzdanie
+      properties:
+        id:
+          type: string
+          format: uuid
+        nazov:
+          type: string
+        predmet:
+          type: string
+        termin:
+          type: string
+          format: date-time
+        povoleneTypy:
+          type: array
+          items:
+            type: string
+          description: Prípony súborov malými písmenami, napr. pdf, zip.
+        maxVelkostBajtov:
+          type: integer
+          minimum: 1
+        otvorene:
+          type: boolean
+          description: Termín neuplynul (BR-014).
+        aktualneOdovzdanie:
+          oneOf:
+          - $ref: '#/components/schemas/Odovzdanie'
+          - type: 'null'
+    DetailMiesta:
+      allOf:
+      - $ref: '#/components/schemas/MiestoOdovzdania'
+      - type: object
+        required:
+        - verzie
+        properties:
+          verzie:
+            type: array
+            items:
+              $ref: '#/components/schemas/Odovzdanie'
+            description: Všetky verzie študenta, najnovšia prvá (BR-016).
+    NoveOdovzdanie:
+      type: object
+      additionalProperties: false
+      required:
+      - nazovSuboru
+      - obsahBase64
+      description: Súbor je povinný (BR-015). Obsah sa prenáša ako base64 v JSON (profil REST / HTTPS + JSON).
+      properties:
+        nazovSuboru:
+          type: string
+          minLength: 1
+          maxLength: 255
+        obsahBase64:
+          type: string
+          minLength: 1
+          contentEncoding: base64
+        poznamka:
+          type: string
+          maxLength: 1000
+  responses:
+    Neprihlaseny:
+      description: Chýba alebo je neplatné prihlásenie (QR-007).
+      content: &id001
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BezOpravnenia:
+      description: Prihlásený používateľ nemá na operáciu rolu (QR-007).
+      content: *id001
+    Nenajdeny:
+      description: Záznam neexistuje alebo ho používateľ nesmie vidieť.
+      content: *id001
+    Konflikt:
+      description: Operácia odporuje pravidlu alebo aktuálnemu stavu; nič sa nezmenilo.
+      content: *id001
+    NeplatneUdaje:
+      description: Chýbajúce alebo neplatné údaje; nič sa nezmenilo.
+      content: *id001
+    Nedostupne:
+      description: UIS alebo Workzone nie je dostupný; nič sa nezmenilo (QR-009, ADR-005).
+      content: *id001

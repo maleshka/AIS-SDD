@@ -1,0 +1,280 @@
+# PREPARE_SPEC 0.4.0 – DRAFT doplnkov k requirements.yaml, business-rules.yaml a quality-requirements.yaml
+# Pravidlá zodpovedajú správaniu prototypu demo_ui/index.html; ako návrh ich potvrdila Anna-Mariia Malesh 2026-12-07 (Q-23).
+# Stav "proposed" zmení na "approved" iba človek pri schválení specification 0.4.0.
+
+assessments:
+  - { id: "ASM-001", statement: "Študent nemôže písať správy vyučujúcim.", driver: "DRV-001", related_goals: ["G-001"] }
+  - { id: "ASM-002", statement: "Študent nemôže odovzdať zadanie v aplikácii.", driver: "DRV-001", related_goals: ["G-002"] }
+  - { id: "ASM-004", statement: "Študent sa nemôže prihlásiť na tému/zadanie.", driver: "DRV-001", related_goals: ["G-002"] }
+  - { id: "ASM-005", statement: "Študent si nemôže rezervovať miestnosť.", driver: "DRV-001", related_goals: ["G-002"] }
+
+outcomes:
+  - id: "OUT-001"
+    statement: "Študent dokáže komunikovať s vyučujúcimi priamo v aplikácii."
+    realizes_goal: "G-001"
+
+requirements:
+  - id: "R-001"
+    title: "Písanie a odosielanie správ vyučujúcim"
+    statement: "Aplikácia umožní študentovi písať a odosielať správy vyučujúcim a čítať ich odpovede."
+    rationale: >
+      Študent dnes komunikuje s vyučujúcimi cez E-mail v UIS, Webmail, MS Teams alebo Discord mimo aplikácie (ASM-001).
+      Pôvodné kanály ostávajú ako alternatíva (MIMO ROZSAHU v Gap Analysis Matrix).
+    source_goals: ["G-001"]
+    realizes: ["OUT-001", "PRI-001"]
+    owner: "ROLE-UcastnikKomunikacie"
+    priority: "must"
+    plateau: "PL-MVP"
+    deliverable: "D-004"
+    related_gap: "GAP-002"
+    realized_by: ["BS-PosielanieSprav", "AS-ManazmentSprav"]
+    acceptance_scenarios: ["SC-001-01", "SC-001-02", "SC-001-03", "SC-001-04", "SC-001-05", "SC-001-06", "SC-001-07"]
+    status: "proposed"
+    version: "1.0"
+
+  - id: "R-003"
+    title: "Prihlásenie na tému/zadanie"
+    statement: "Aplikácia umožní študentovi prihlásiť sa na tému, zmeniť ju alebo sa z nej odhlásiť."
+    rationale: "Prihlasovanie dnes prebieha iba v Portáli študenta v UIS (ASM-004); Portál ostáva v prevádzke."
+    source_goals: ["G-002"]
+    realizes: ["OUT-002", "PRI-001"]
+    owner: "ROLE-RiesitelZadania"
+    priority: "must"
+    plateau: "PL-TOBE"
+    deliverable: "D-006"
+    related_gap: "GAP-005"
+    realized_by: ["BS-PrihlasovanieNaTemy", "AS-Temy"]
+    acceptance_scenarios: ["SC-003-01", "SC-003-02", "SC-003-03", "SC-003-04", "SC-003-05", "SC-003-06"]
+    status: "proposed"
+    version: "1.0"
+
+  - id: "R-004"
+    title: "Odovzdanie zadania"
+    statement: "Aplikácia umožní študentovi odovzdať súbor do otvoreného miesta odovzdania a dostať potvrdenie."
+    rationale: "Odovzdávanie dnes prebieha iba v Portáli študenta v UIS (ASM-002); Portál ostáva v prevádzke."
+    source_goals: ["G-002"]
+    realizes: ["OUT-002", "PRI-001"]
+    owner: "ROLE-RiesitelZadania"
+    priority: "must"
+    plateau: "PL-TOBE"
+    deliverable: "D-007"
+    related_gap: "GAP-006"
+    realized_by: ["BS-OdovzdanieZadani", "AS-OdovzdanieZadani"]
+    acceptance_scenarios: ["SC-004-01", "SC-004-02", "SC-004-03", "SC-004-04", "SC-004-05", "SC-004-06", "SC-004-07"]
+    status: "proposed"
+    version: "1.0"
+
+  - id: "R-005"
+    title: "Rezervácia miestnosti (Workzone)"
+    statement: "Aplikácia umožní študentovi rezervovať miestnosť vo Workzone a zrušiť svoju rezerváciu."
+    rationale: "Rezervácie dnes prebiehajú iba vo Workzone mimo aplikácie (ASM-005); Workzone ostáva master dát."
+    source_goals: ["G-002"]
+    realizes: ["OUT-002", "PRI-001"]
+    owner: "ROLE-Ziadatel"
+    priority: "must"
+    plateau: "PL-TOBE"
+    deliverable: "D-008"
+    related_gap: "GAP-007"
+    realized_by: ["BS-RezervovanieMiestnosti", "AS-RezervaciaMiestnosti"]
+    acceptance_scenarios: ["SC-005-01", "SC-005-02", "SC-005-03", "SC-005-04", "SC-005-05", "SC-005-06", "SC-005-07", "SC-005-08"]
+    status: "proposed"
+    version: "1.0"
+
+business_rules:
+  # --- R-001 Správy ---
+  - id: "BR-008"
+    title: "Úplnosť správy"
+    type: "validation rule"
+    statement: "Správa musí mať neprázdny text (najviac 5000 znakov). Prázdna správa sa neodošle."
+    owner: "ROLE-UcastnikKomunikacie"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-001"]
+    scenarios: ["SC-001-02"]
+    status: "proposed"
+  - id: "BR-009"
+    title: "Konverzácia je medzi študentom a vyučujúcim"
+    type: "authorization rule"
+    statement: >
+      Študent posiela správy iba vyučujúcemu a vyučujúci iba študentovi (rola Účastník komunikácie).
+      Správu inej osobe, napríklad inému študentovi, systém neprijme.
+    owner: "ROLE-UcastnikKomunikacie"
+    source: "Q-23 (prototyp), Q-25 (odpoveď vyučujúceho)"
+    requirements: ["R-001"]
+    scenarios: ["SC-001-03", "SC-001-04"]
+    status: "proposed"
+  - id: "BR-010"
+    title: "Konverzáciu vidia iba jej účastníci"
+    type: "authorization rule"
+    statement: "Správy konverzácie vidí iba študent a vyučujúci, medzi ktorými konverzácia prebieha."
+    owner: "ACT-ZamestnanecSO"
+    source: "C-001 (GDPR), analógia BR-003"
+    requirements: ["R-001"]
+    scenarios: ["SC-001-07"]
+    status: "proposed"
+
+  # --- R-003 Témy ---
+  - id: "BR-011"
+    title: "Najviac jedna téma"
+    type: "invariant"
+    statement: >
+      Študent je prihlásený najviac na jednu tému. Prihlásenie na inú tému je zmena: pôvodná téma sa uvoľní
+      v tom istom kroku.
+    owner: "ROLE-RiesitelZadania"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-003"]
+    scenarios: ["SC-003-01", "SC-003-03"]
+    status: "proposed"
+  - id: "BR-012"
+    title: "Obsadenú tému nemožno zvoliť"
+    type: "invariant"
+    statement: >
+      Počet prihlásených študentov nesmie prekročiť kapacitu témy. Pri súbehu o posledné miesto ho dostane
+      prvé zaznamenané prihlásenie.
+    owner: "ROLE-RiesitelZadania"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-003"]
+    scenarios: ["SC-003-02", "SC-003-06"]
+    status: "proposed"
+  - id: "BR-013"
+    title: "Prihlasovanie iba do termínu"
+    type: "lifecycle rule"
+    statement: "Prihlásiť sa, zmeniť tému aj odhlásiť sa možno iba do termínu prihlasovania témy."
+    owner: "ROLE-RiesitelZadania"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-003"]
+    scenarios: ["SC-003-04", "SC-003-05"]
+    status: "proposed"
+
+  # --- R-004 Odovzdanie zadaní ---
+  - id: "BR-014"
+    title: "Odovzdať iba do termínu"
+    type: "lifecycle rule"
+    statement: "Do miesta odovzdania možno odovzdať iba do jeho termínu. Po termíne je miesto uzavreté."
+    owner: "ROLE-RiesitelZadania"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-004"]
+    scenarios: ["SC-004-04"]
+    status: "proposed"
+  - id: "BR-015"
+    title: "Povolený typ a veľkosť súboru"
+    type: "validation rule"
+    statement: >
+      Súbor je povinný. Jeho typ musí byť medzi typmi povolenými miestom odovzdania a veľkosť nesmie prekročiť
+      maximum miesta odovzdania.
+    owner: "ROLE-RiesitelZadania"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-004"]
+    scenarios: ["SC-004-02", "SC-004-03"]
+    status: "proposed"
+  - id: "BR-016"
+    title: "Nová verzia je aktuálna"
+    type: "invariant"
+    statement: >
+      Ďalšie odovzdanie do toho istého miesta vytvorí novú verziu, ktorá sa stane aktuálnou. Predchádzajúce verzie
+      ostanú zachované. Aktuálna je vždy práve jedna verzia.
+    owner: "ROLE-RiesitelZadania"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-004"]
+    scenarios: ["SC-004-05"]
+    status: "proposed"
+  - id: "BR-017"
+    title: "Potvrdenie o odovzdaní"
+    type: "rule"
+    statement: "Každé prijaté odovzdanie dostane jednoznačné číslo potvrdenia (REP-PotvrdenieOOdovzdani)."
+    owner: "ROLE-RiesitelZadania"
+    source: "Q-23 (prototyp), Information structure viewpoint"
+    requirements: ["R-004"]
+    scenarios: ["SC-004-01"]
+    status: "proposed"
+  - id: "BR-018"
+    title: "Odovzdania vidí iba ich autor"
+    type: "authorization rule"
+    statement: "Študent vidí iba svoje odovzdania; odovzdania iných študentov sa mu nesprístupnia."
+    owner: "ACT-ZamestnanecSO"
+    source: "C-001 (GDPR), analógia BR-003"
+    requirements: ["R-004"]
+    scenarios: ["SC-004-01"]
+    status: "proposed"
+
+  # --- R-005 Rezervácia miestnosti ---
+  - id: "BR-019"
+    title: "Dĺžka a čas rezervácie"
+    type: "validation rule"
+    statement: "Rezervácia trvá 1 až 3 celé nadväzujúce hodiny v čase od 8:00 do 20:00."
+    owner: "ROLE-Ziadatel"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-005"]
+    scenarios: ["SC-005-04"]
+    status: "proposed"
+  - id: "BR-020"
+    title: "Rezervácia najviac 5 dní dopredu"
+    type: "validation rule"
+    statement: "Rezervovať možno na dnešný deň a najbližšie 4 dni."
+    owner: "ROLE-Ziadatel"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-005"]
+    scenarios: ["SC-005-05"]
+    status: "proposed"
+  - id: "BR-021"
+    title: "Počet osôb najviac kapacita"
+    type: "validation rule"
+    statement: "Počet osôb rezervácie je aspoň 1 a najviac kapacita miestnosti."
+    owner: "ROLE-Ziadatel"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-005"]
+    scenarios: ["SC-005-03"]
+    status: "proposed"
+  - id: "BR-022"
+    title: "Obsadený čas nemožno rezervovať"
+    type: "invariant"
+    statement: >
+      Dve rezervácie tej istej miestnosti sa časovo neprekrývajú. Pri súbehu platí prvá zaznamenaná rezervácia
+      (zaznamenáva ju Workzone).
+    owner: "ROLE-Ziadatel"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-005"]
+    scenarios: ["SC-005-02"]
+    status: "proposed"
+  - id: "BR-023"
+    title: "Zrušiť iba vlastnú rezerváciu"
+    type: "authorization rule"
+    statement: "Študent vidí a zruší iba svoju rezerváciu; cudzia rezervácia sa mu nesprístupní."
+    owner: "ROLE-Ziadatel"
+    source: "Q-23 (prototyp)"
+    requirements: ["R-005"]
+    scenarios: ["SC-005-06", "SC-005-07"]
+    status: "proposed"
+
+quality_requirements:
+  - id: "QR-007"
+    category: "security"
+    statement: >
+      Každá operácia služieb Manažment správ, Témy, Odovzdanie zadaní a Rezervácia miestnosti vyžaduje prihláseného
+      používateľa (existujúce prihlásenie, Q-10a) a overuje jeho rolu.
+    measure: "Požiadavka bez platného prihlásenia alebo s nesprávnou rolou je odmietnutá a nič nezmení."
+    owner: "ACT-ZamestnanecSO"
+    source: "Q-10a, Q-10b, C-001"
+    requirements: ["R-001", "R-003", "R-004", "R-005"]
+    status: "proposed"
+  - id: "QR-008"
+    category: "privacy"
+    statement: >
+      Mobilná brána neukladá obsah správ, súborov ani rezervácií; master dát je UIS, resp. Workzone (Information
+      structure viewpoint). Text správy ani obsah súboru sa nezapisuje do aplikačného logu brány. Uchovávanie
+      a mazanie údajov sa riadi pravidlami UIS a Workzone.
+    measure: "Brána nemá pre tieto dáta vlastné úložisko; log neobsahuje text správy ani obsah súboru."
+    owner: "ACT-ZamestnanecSO"
+    source: "C-001, Information structure viewpoint, ADR-005"
+    requirements: ["R-001", "R-003", "R-004", "R-005"]
+    status: "proposed"
+  - id: "QR-009"
+    category: "reliability"
+    statement: >
+      Ak UIS alebo Workzone nie je dostupný, brána operáciu odmietne, nič nezmení a oznámi to používateľovi.
+      Opakované odoslanie s tým istým Idempotency-Key nevytvorí duplicitnú správu, odovzdanie ani rezerváciu.
+    measure: "Pri nedostupnom systéme vráti brána 503 a v UIS/Workzone nevznikne žiadny záznam."
+    owner: "Solution Architect – Anna-Mariia Malesh"
+    source: "Q-26, ADR-005"
+    requirements: ["R-001", "R-003", "R-004", "R-005"]
+    scenarios: ["SC-001-06", "SC-004-07", "SC-005-08"]
+    status: "proposed"

@@ -1,0 +1,389 @@
+openapi: 3.1.0
+info:
+  title: API-Rezervacie – Rezervácia miestnosti (Mobilná brána)
+  version: 0.1.0
+  summary: HTTP contract pre AS-RezervaciaMiestnosti na rozhraní AIF-APIBrany.
+  description: 'Stav: **proposed** – DESIGN_CONTRACT 0.4.0, 2026-12-07; čaká na schválenie človekom.
+
+    Specification: 0.4.0 · Architecture baseline: B-01 · Requirement: R-005 · Application Service: AS-RezervaciaMiestnosti.
+
+
+    Pravidlá z approved contract-design-profile.yaml: OpenAPI 3.1, REST / HTTPS + JSON, base path `/api/v1`, camelCase JSON,
+    RFC 3339 UTC, UUID, chyby `application/problem+json`, `X-Correlation-ID`, `Idempotency-Key` pri vytvorení záznamu, bearer
+    token z existujúceho prihlásenia. Poskytuje AC-MobilnaBrana cez AIF-APIBrany (ADR-005).
+
+    '
+  x-status: proposed
+  x-specification-version: 0.4.0
+  x-requirement: R-005
+  x-contract-id: API-Rezervacie
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Rezervácie
+  description: AS-RezervaciaMiestnosti – miestnosti Workzone a rezervácie študenta.
+paths:
+  /miestnosti:
+    get:
+      operationId: zoznamMiestnosti
+      summary: Miestnosti Workzone s kapacitou
+      x-sdd:
+        roles:
+        - ROLE-Ziadatel
+        rules:
+        - BR-021
+        scenarios:
+        - SC-005-01
+        business_process: BP-RezervaciaMiestnosti
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Zoznam miestností.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - polozky
+                properties:
+                  polozky:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Miestnost'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /miestnosti/{miestnostId}/obsadenost:
+    get:
+      operationId: obsadenostMiestnosti
+      summary: Obsadené hodiny miestnosti v daný deň
+      x-sdd:
+        roles:
+        - ROLE-Ziadatel
+        rules:
+        - BR-022
+        scenarios:
+        - SC-005-02
+        business_process: BP-RezervaciaMiestnosti
+      parameters:
+      - $ref: '#/components/parameters/MiestnostId'
+      - $ref: '#/components/parameters/Datum'
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Obsadenosť.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Obsadenost'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '404':
+          $ref: '#/components/responses/Nenajdeny'
+        '422':
+          $ref: '#/components/responses/NeplatneUdaje'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /rezervacie:
+    get:
+      operationId: mojeRezervacie
+      summary: Rezervácie prihláseného študenta
+      x-sdd:
+        roles:
+        - ROLE-Ziadatel
+        rules:
+        - BR-023
+        scenarios:
+        - SC-005-01
+        - SC-005-06
+        business_process: BP-RezervaciaMiestnosti
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Iba vlastné potvrdené rezervácie (BR-023).
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - polozky
+                properties:
+                  polozky:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Rezervacia'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    post:
+      operationId: rezervovatMiestnost
+      summary: Študent rezervuje miestnosť
+      x-sdd:
+        roles:
+        - ROLE-Ziadatel
+        rules:
+        - BR-019
+        - BR-020
+        - BR-021
+        - BR-022
+        scenarios:
+        - SC-005-01
+        - SC-005-02
+        - SC-005-03
+        - SC-005-04
+        - SC-005-05
+        - SC-005-08
+        business_process: BP-RezervaciaMiestnosti
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovaRezervacia'
+      responses:
+        '201':
+          description: Rezervácia je zapísaná vo Workzone a potvrdená.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rezervacia'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '404':
+          $ref: '#/components/responses/Nenajdeny'
+        '409':
+          description: Čas je obsadený (BR-022) alebo Idempotency-Key má iný obsah (Q-27).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Porušené BR-019, BR-020 alebo BR-021.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /rezervacie/{rezervaciaId}:
+    delete:
+      operationId: zrusitRezervaciu
+      summary: Študent zruší svoju rezerváciu
+      x-sdd:
+        roles:
+        - ROLE-Ziadatel
+        rules:
+        - BR-023
+        scenarios:
+        - SC-005-06
+        - SC-005-07
+        business_process: BP-RezervaciaMiestnosti
+      parameters:
+      - $ref: '#/components/parameters/RezervaciaId'
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '204':
+          description: Rezervácia je zrušená a čas je voľný (potvrdena → zrusena).
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '404':
+          description: Rezervácia neexistuje alebo patrí inému študentovi (BR-023).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token z existujúceho prihlásenia aplikácie Moje štúdium s identitou a rolou (Q-10a, Q-10b).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 128
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Kľúč odoslania od klienta; rovnaký kľúč nevytvorí druhý záznam (Q-27, QR-009).
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    MiestnostId:
+      name: miestnostId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+    RezervaciaId:
+      name: rezervaciaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Datum:
+      name: datum
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 problem details; `pravidlo` uvádza ID porušeného pravidla.
+      required:
+      - type
+      - title
+      - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        pravidlo:
+          type: string
+        chybajuceUdaje:
+          type: array
+          items:
+            type: string
+    Miestnost:
+      type: object
+      required:
+      - id
+      - nazov
+      - kapacita
+      properties:
+        id:
+          type: string
+        nazov:
+          type: string
+        kapacita:
+          type: integer
+          minimum: 1
+    Obsadenost:
+      type: object
+      required:
+      - miestnostId
+      - datum
+      - obsadeneHodiny
+      properties:
+        miestnostId:
+          type: string
+        datum:
+          type: string
+          format: date
+        obsadeneHodiny:
+          type: array
+          items: &id001
+            type: integer
+            minimum: 8
+            maximum: 20
+          description: Začiatky obsadených hodín (8 = 8:00–9:00).
+    NovaRezervacia:
+      type: object
+      additionalProperties: false
+      required:
+      - miestnostId
+      - datum
+      - od
+      - do
+      - pocetOsob
+      description: Celé hodiny 8–20, dĺžka 1–3 h (BR-019), dátum dnes až +4 dni (BR-020).
+      properties:
+        miestnostId:
+          type: string
+          minLength: 1
+        datum:
+          type: string
+          format: date
+        od: *id001
+        do: *id001
+        pocetOsob:
+          type: integer
+          minimum: 1
+    Rezervacia:
+      type: object
+      description: DO-RezervaciaMiestnosti (master Workzone).
+      required:
+      - id
+      - miestnostId
+      - datum
+      - od
+      - do
+      - pocetOsob
+      - stav
+      properties:
+        id:
+          type: string
+          format: uuid
+        miestnostId:
+          type: string
+        datum:
+          type: string
+          format: date
+        od: *id001
+        do: *id001
+        pocetOsob:
+          type: integer
+          minimum: 1
+        stav:
+          type: string
+          enum:
+          - potvrdena
+  responses:
+    Neprihlaseny:
+      description: Chýba alebo je neplatné prihlásenie (QR-007).
+      content: &id002
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BezOpravnenia:
+      description: Prihlásený používateľ nemá na operáciu rolu (QR-007).
+      content: *id002
+    Nenajdeny:
+      description: Záznam neexistuje alebo ho používateľ nesmie vidieť.
+      content: *id002
+    Konflikt:
+      description: Operácia odporuje pravidlu alebo aktuálnemu stavu; nič sa nezmenilo.
+      content: *id002
+    NeplatneUdaje:
+      description: Chýbajúce alebo neplatné údaje; nič sa nezmenilo.
+      content: *id002
+    Nedostupne:
+      description: UIS alebo Workzone nie je dostupný; nič sa nezmenilo (QR-009, ADR-005).
+      content: *id002

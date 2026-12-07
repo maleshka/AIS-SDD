@@ -1,0 +1,248 @@
+# PREPARE_SPEC 0.4.0 – DRAFT doplnkov k actors-processes.yaml, components.yaml, service-realization.yaml,
+# data-objects.yaml, interactions.yaml a lifecycles.yaml. Hranica komponentov: Q-24 / ADR-005 (Proposed).
+
+# ---------------------------------------------------------------- business (actors-processes.yaml)
+actors_plays_roles_additions:
+  - { actor: "ACT-Student", plays_roles: ["ROLE-UcastnikKomunikacie", "ROLE-RiesitelZadania"] }
+  - { actor: "ACT-PedagogickyZbor", plays_roles: ["ROLE-UcastnikKomunikacie"] }
+
+actors_roles:
+  - id: "ROLE-UcastnikKomunikacie"
+    name: "Účastník komunikácie"
+    responsibility: "Píše a číta správy v konverzácii študent – vyučujúci."
+  - id: "ROLE-RiesitelZadania"
+    name: "Riešiteľ zadania"
+    responsibility: "Prihlási sa na tému a odovzdáva riešenie zadania."
+
+business_events:
+  - { id: "BE-PotrebaKomunikacie", name: "Potreba obojstrannej komunikácie", triggers: ["BP-VymenaSprav"] }
+  - { id: "BE-ZverejnenieTem", name: "Zverejnenie tém", triggers: ["BP-PrihlasenieNaTemu"] }
+  - { id: "BE-OtvorenieMiestaOdovzdania", name: "Otvorenie miesta odovzdania", triggers: ["BP-OdovzdanieZadania"] }
+  - { id: "BE-PotrebaPracovnehoMiesta", name: "Potreba pracovného miesta", triggers: ["BP-RezervaciaMiestnosti"] }
+
+processes:
+  - id: "BP-VymenaSprav"
+    name: "Výmena správ"
+    type: "Business Interaction"
+    performed_by: ["ROLE-UcastnikKomunikacie"]
+    realizes: "BS-PosielanieSprav"
+    accesses: ["BO-Sprava"]
+    main_flow:
+      - "Študent vyberie vyučujúceho a napíše správu; správa sa uloží v UIS."
+      - "Vyučujúci správu prečíta a odpovie; študent vidí odpoveď v tej istej konverzácii."
+    alternatives:
+      - "Študent použije E-mail v UIS, Webmail, MS Teams alebo Discord – ostávajú v prevádzke."
+  - id: "BP-PrihlasenieNaTemu"
+    name: "Prihlásenie na tému"
+    performed_by: ["ROLE-RiesitelZadania"]
+    realizes: "BS-PrihlasovanieNaTemy"
+    accesses: ["BO-Tema"]
+    main_flow:
+      - "Študent si prezrie zverejnené témy s kapacitou a obsadenosťou."
+      - "Študent sa prihlási na voľnú tému; do termínu ju môže zmeniť alebo sa odhlásiť."
+  - id: "BP-OdovzdanieZadania"
+    name: "Odovzdanie zadania"
+    performed_by: ["ROLE-RiesitelZadania"]
+    realizes: "BS-OdovzdanieZadani"
+    accesses: ["BO-OdovzdanySubor"]
+    main_flow:
+      - "Študent si zobrazí otvorené miesta odovzdania s termínom a povolenými súbormi."
+      - "Študent odovzdá súbor a dostane potvrdenie s číslom; do termínu môže odovzdať novú verziu."
+  - id: "BP-RezervaciaMiestnosti"
+    name: "Rezervácia miestnosti"
+    performed_by: ["ROLE-Ziadatel"]
+    realizes: "BS-RezervovanieMiestnosti"
+    accesses: ["BO-Rezervacia"]
+    main_flow:
+      - "Študent vyberie deň, miestnosť a voľné hodiny a zadá počet osôb."
+      - "Rezervácia sa zapíše do Workzone a je potvrdená; študent ju môže zrušiť."
+
+# ---------------------------------------------------------------- application (components.yaml)
+components_additions:
+  - id: "AC-MobilnaBrana"
+    add_responsibility: >
+      Pre R-001, R-003, R-004 a R-005 poskytuje služby AS-ManazmentSprav, AS-Temy, AS-OdovzdanieZadani a
+      AS-RezervaciaMiestnosti cez AIF-APIBrany, vynucuje ich pravidlá a zapisuje do UIS (AF-IntegraciaUIS,
+      AF-AgregaciaSpravATerminov) a do Workzone. Dáta týchto služieb neukladá (QR-008).
+    add_provides_services: ["AS-ManazmentSprav", "AS-Temy", "AS-OdovzdanieZadani", "AS-RezervaciaMiestnosti"]
+    add_functions: ["AF-AgregaciaSpravATerminov"]
+    add_allowed_dependencies:
+      - { target: "AC-UIS", via: "AIF-APIUIS", reason: "čítanie a zápis správ, tém a odovzdaní (master UIS) – ADR-005" }
+      - { target: "AC-Workzone", reason: "čítanie miestností a zápis rezervácií (master Workzone) – ADR-005" }
+    decision: "ADR-005"
+  - id: "AC-MojeStudium"
+    add_contains_components: ["AC-ManazmentSprav", "AC-ManazmentPrihlasovaniaNaTemy", "AC-ManazmentOdovzdaniaZadani", "AC-ManazmentRezervacii"]
+    note: "Moduly sú klienti služieb brány (PRI-002); nekomunikujú priamo s UIS ani Workzone (dokumentácia kap. 2.4.2)."
+  - id: "AC-UIS"
+    role: "master dát DO-Sprava, DO-Tema, DO-ZaznamOOdovzdani, DO-Priloha"
+  - id: "AC-Workzone"
+    name: "Workzone"
+    role: "master dát DO-RezervaciaMiestnosti"
+
+# ---------------------------------------------------------------- service-realization.yaml
+service_realization:
+  - business_service: "BS-PosielanieSprav"
+    used_by_roles: ["ROLE-UcastnikKomunikacie"]
+    realized_by_business_processes: ["BP-VymenaSprav"]
+    supported_by_application_services: ["AS-ManazmentSprav"]
+    provided_by_components: ["AC-MobilnaBrana"]
+    requirements: ["R-001"]
+  - business_service: "BS-PrihlasovanieNaTemy"
+    used_by_roles: ["ROLE-RiesitelZadania"]
+    realized_by_business_processes: ["BP-PrihlasenieNaTemu"]
+    supported_by_application_services: ["AS-Temy"]
+    provided_by_components: ["AC-MobilnaBrana"]
+    requirements: ["R-003"]
+  - business_service: "BS-OdovzdanieZadani"
+    used_by_roles: ["ROLE-RiesitelZadania"]
+    realized_by_business_processes: ["BP-OdovzdanieZadania"]
+    supported_by_application_services: ["AS-OdovzdanieZadani"]
+    provided_by_components: ["AC-MobilnaBrana"]
+    requirements: ["R-004"]
+  - business_service: "BS-RezervovanieMiestnosti"
+    used_by_roles: ["ROLE-Ziadatel"]
+    realized_by_business_processes: ["BP-RezervaciaMiestnosti"]
+    supported_by_application_services: ["AS-RezervaciaMiestnosti"]
+    provided_by_components: ["AC-MobilnaBrana"]
+    requirements: ["R-005"]
+
+application_services:
+  - id: "AS-ManazmentSprav"
+    serves_business_processes: ["BP-VymenaSprav"]
+    realized_by:
+      - { element: "AF-AgregaciaSpravATerminov", assigned_to: "AC-MobilnaBrana" }
+      - { element: "AC-ManazmentSprav", note: "klientská časť služby (Q-24)" }
+    accessed_via: "AIF-APIBrany"
+    contract: "API-Spravy"
+  - id: "AS-Temy"
+    serves_business_processes: ["BP-PrihlasenieNaTemu"]
+    realized_by:
+      - { element: "AF-IntegraciaUIS", assigned_to: "AC-MobilnaBrana" }
+      - { element: "AC-ManazmentPrihlasovaniaNaTemy", note: "klientská časť služby (Q-24)" }
+    accessed_via: "AIF-APIBrany"
+    contract: "API-Temy"
+  - id: "AS-OdovzdanieZadani"
+    serves_business_processes: ["BP-OdovzdanieZadania"]
+    realized_by:
+      - { element: "AF-IntegraciaUIS", assigned_to: "AC-MobilnaBrana" }
+      - { element: "AC-ManazmentOdovzdaniaZadani", note: "klientská časť služby (Q-24)" }
+    accessed_via: "AIF-APIBrany"
+    contract: "API-Odovzdanie"
+  - id: "AS-RezervaciaMiestnosti"
+    serves_business_processes: ["BP-RezervaciaMiestnosti"]
+    realized_by:
+      - { element: "AC-MobilnaBrana", note: "zápis do Workzone bez pomenovanej funkcie v modeli (MF-05)" }
+      - { element: "AC-ManazmentRezervacii", note: "klientská časť služby (Q-24)" }
+    accessed_via: "AIF-APIBrany"
+    contract: "API-Rezervacie"
+
+# ---------------------------------------------------------------- data-objects.yaml
+data_objects:
+  - id: "DO-Sprava"
+    meaning: "Správa v konverzácii medzi študentom a vyučujúcim."
+    owner_component: "AC-UIS"
+    realized_by_artifact: "ART-DatabazaUIS"
+    sensitive_data: true
+    information: ["odosielateľ", "príjemca", "text", "čas odoslania"]
+  - id: "DO-Tema"
+    meaning: "Téma bakalárskeho projektu alebo zadania, na ktorú sa študent prihlasuje."
+    owner_component: "AC-UIS"
+    realized_by_artifact: "ART-DatabazaUIS"
+    sensitive_data: false
+    information: ["názov", "popis", "vedúci", "kapacita", "prihlásení študenti", "termín prihlasovania"]
+  - id: "DO-OdovzdanySubor"
+    meaning: "Riešenie zadania odovzdané študentom do miesta odovzdania; skladá sa zo záznamu a prílohy."
+    owner_component: "AC-UIS"
+    composed_of: ["DO-ZaznamOOdovzdani", "DO-Priloha"]
+    sensitive_data: true
+  - id: "DO-ZaznamOOdovzdani"
+    meaning: "Kto, kedy a do ktorého miesta odovzdal, číslo potvrdenia, verzia a či je aktuálna."
+    owner_component: "AC-UIS"
+    realized_by_artifact: "ART-DatabazaUIS"
+    information: ["miesto odovzdania", "študent", "číslo potvrdenia", "verzia", "aktuálna", "čas odovzdania", "poznámka"]
+  - id: "DO-Priloha"
+    meaning: "Samotný odovzdaný súbor."
+    owner_component: "AC-UIS"
+    realized_by_artifact: "ART-DokumentovyServerUIS"
+    information: ["názov súboru", "veľkosť", "obsah"]
+  - id: "DO-RezervaciaMiestnosti"
+    meaning: "Rezervácia miestnosti na konkrétny deň a hodiny pre určitý počet osôb."
+    owner_component: "AC-Workzone"
+    realized_by_artifact: "ART-DatabazaWorkzone"
+    sensitive_data: false
+    information: ["miestnosť", "študent", "dátum", "od", "do", "počet osôb", "stav"]
+    lifecycle: "spec/application/lifecycles.yaml#DO-RezervaciaMiestnosti"
+
+# ---------------------------------------------------------------- interactions.yaml
+interactions:
+  - id: "INT-004"
+    consumer: "AC-ManazmentSprav"
+    provider: "AC-MobilnaBrana"
+    interface: "AIF-APIBrany"
+    uses_application_service: "AS-ManazmentSprav"
+    information: ["DO-Sprava"]
+    communication_style: "synchronous request-response, REST / HTTPS + JSON"
+    decision: "ADR-002, ADR-005"
+    requirements: ["R-001"]
+  - id: "INT-005"
+    consumer: "AC-ManazmentPrihlasovaniaNaTemy"
+    provider: "AC-MobilnaBrana"
+    interface: "AIF-APIBrany"
+    uses_application_service: "AS-Temy"
+    information: ["DO-Tema"]
+    communication_style: "synchronous request-response, REST / HTTPS + JSON"
+    decision: "ADR-002, ADR-005"
+    requirements: ["R-003"]
+  - id: "INT-006"
+    consumer: "AC-ManazmentOdovzdaniaZadani"
+    provider: "AC-MobilnaBrana"
+    interface: "AIF-APIBrany"
+    uses_application_service: "AS-OdovzdanieZadani"
+    information: ["DO-OdovzdanySubor"]
+    communication_style: "synchronous request-response, REST / HTTPS + JSON"
+    decision: "ADR-002, ADR-005"
+    requirements: ["R-004"]
+  - id: "INT-007"
+    consumer: "AC-ManazmentRezervacii"
+    provider: "AC-MobilnaBrana"
+    interface: "AIF-APIBrany"
+    uses_application_service: "AS-RezervaciaMiestnosti"
+    information: ["DO-RezervaciaMiestnosti"]
+    communication_style: "synchronous request-response, REST / HTTPS + JSON"
+    decision: "ADR-002, ADR-005"
+    requirements: ["R-005"]
+  - id: "INT-008"
+    consumer: "AC-MobilnaBrana"
+    provider: "AC-UIS"
+    interface: "AIF-APIUIS"
+    information: ["DO-Sprava", "DO-Tema", "DO-ZaznamOOdovzdani", "DO-Priloha"]
+    purpose: "Čítanie a zápis dát, ktorých master je UIS."
+    communication_style: "synchronous; konkrétne rozhranie UIS mimo výrezu – adaptér a testovacia náhrada (ADR-005, MF-06)"
+    requirements: ["R-001", "R-003", "R-004"]
+  - id: "INT-009"
+    consumer: "AC-MobilnaBrana"
+    provider: "AC-Workzone"
+    information: ["DO-RezervaciaMiestnosti"]
+    purpose: "Čítanie miestností a obsadenosti, zápis a zrušenie rezervácie."
+    communication_style: "synchronous; zápisové rozhranie Workzone treba overiť – adaptér a testovacia náhrada (ADR-005, MF-06)"
+    requirements: ["R-005"]
+
+# ---------------------------------------------------------------- lifecycles.yaml
+lifecycles:
+  - data_object: "DO-RezervaciaMiestnosti"
+    states:
+      - { id: "potvrdena", name: "Potvrdená", final: false }
+      - { id: "zrusena", name: "Zrušená", final: true }
+    initial_state: "potvrdena"
+    transitions:
+      - { from: null, to: "potvrdena", by: "ROLE-Ziadatel", rules: ["BR-019", "BR-020", "BR-021", "BR-022"], scenarios: ["SC-005-01"] }
+      - { from: "potvrdena", to: "zrusena", by: "ROLE-Ziadatel (iba vlastná)", rules: ["BR-023"], scenarios: ["SC-005-06"] }
+    note: "Zrušená rezervácia uvoľní čas a študentovi sa už nezobrazuje."
+  - data_object: "DO-ZaznamOOdovzdani"
+    states:
+      - { id: "aktualna", name: "Aktuálna verzia", final: false }
+      - { id: "predchadzajuca", name: "Predchádzajúca verzia", final: true }
+    initial_state: "aktualna"
+    transitions:
+      - { from: null, to: "aktualna", by: "ROLE-RiesitelZadania", rules: ["BR-014", "BR-015", "BR-017"], scenarios: ["SC-004-01"] }
+      - { from: "aktualna", to: "predchadzajuca", trigger: "nové odovzdanie do toho istého miesta", rules: ["BR-016"], scenarios: ["SC-004-05"] }

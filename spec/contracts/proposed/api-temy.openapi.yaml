@@ -1,0 +1,301 @@
+openapi: 3.1.0
+info:
+  title: API-Temy – Prihlasovanie na témy (Mobilná brána)
+  version: 0.1.0
+  summary: HTTP contract pre AS-Temy na rozhraní AIF-APIBrany.
+  description: 'Stav: **proposed** – DESIGN_CONTRACT 0.4.0, 2026-12-07; čaká na schválenie človekom.
+
+    Specification: 0.4.0 · Architecture baseline: B-01 · Requirement: R-003 · Application Service: AS-Temy.
+
+
+    Pravidlá z approved contract-design-profile.yaml: OpenAPI 3.1, REST / HTTPS + JSON, base path `/api/v1`, camelCase JSON,
+    RFC 3339 UTC, UUID, chyby `application/problem+json`, `X-Correlation-ID`, `Idempotency-Key` pri vytvorení záznamu, bearer
+    token z existujúceho prihlásenia. Poskytuje AC-MobilnaBrana cez AIF-APIBrany (ADR-005).
+
+    '
+  x-status: proposed
+  x-specification-version: 0.4.0
+  x-requirement: R-003
+  x-contract-id: API-Temy
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Témy
+  description: AS-Temy – prihlásenie, zmena a odhlásenie témy.
+paths:
+  /temy:
+    get:
+      operationId: zoznamTem
+      summary: Zverejnené témy s obsadenosťou
+      x-sdd:
+        roles:
+        - ROLE-RiesitelZadania
+        rules:
+        - BR-012
+        - BR-013
+        scenarios:
+        - SC-003-01
+        business_process: BP-PrihlasenieNaTemu
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Zoznam tém.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - polozky
+                properties:
+                  polozky:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tema'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+  /temy/moja:
+    get:
+      operationId: mojaTema
+      summary: Téma, na ktorú je študent prihlásený
+      x-sdd:
+        roles:
+        - ROLE-RiesitelZadania
+        rules:
+        - BR-011
+        scenarios:
+        - SC-003-01
+        - SC-003-05
+        business_process: BP-PrihlasenieNaTemu
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Moja téma alebo null.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MojaTema'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    put:
+      operationId: zvolitTemu
+      summary: Prihlásenie na tému alebo jej zmena
+      description: 'Operácia je idempotentná: opakovaná voľba tej istej témy nič nezmení.'
+      x-sdd:
+        roles:
+        - ROLE-RiesitelZadania
+        rules:
+        - BR-011
+        - BR-012
+        - BR-013
+        scenarios:
+        - SC-003-01
+        - SC-003-02
+        - SC-003-03
+        - SC-003-04
+        - SC-003-06
+        business_process: BP-PrihlasenieNaTemu
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolbaTemy'
+      responses:
+        '200':
+          description: Študent je prihlásený na zvolenú tému; pôvodná sa uvoľnila (BR-011).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MojaTema'
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '404':
+          $ref: '#/components/responses/Nenajdeny'
+        '409':
+          description: Téma je obsadená (BR-012) alebo prihlasovanie je uzavreté (BR-013).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/NeplatneUdaje'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+    delete:
+      operationId: odhlasitTemu
+      summary: Odhlásenie z témy
+      x-sdd:
+        roles:
+        - ROLE-RiesitelZadania
+        rules:
+        - BR-013
+        scenarios:
+        - SC-003-05
+        business_process: BP-PrihlasenieNaTemu
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '204':
+          description: Študent nie je prihlásený na žiadnu tému.
+        '401':
+          $ref: '#/components/responses/Neprihlaseny'
+        '403':
+          $ref: '#/components/responses/BezOpravnenia'
+        '404':
+          description: Študent nie je prihlásený na žiadnu tému.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Prihlasovanie je uzavreté (BR-013).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/Nedostupne'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token z existujúceho prihlásenia aplikácie Moje štúdium s identitou a rolou (Q-10a, Q-10b).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 128
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Kľúč odoslania od klienta; rovnaký kľúč nevytvorí druhý záznam (Q-27, QR-009).
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    TemaId:
+      name: temaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 problem details; `pravidlo` uvádza ID porušeného pravidla.
+      required:
+      - type
+      - title
+      - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        pravidlo:
+          type: string
+        chybajuceUdaje:
+          type: array
+          items:
+            type: string
+    Tema:
+      type: object
+      description: DO-Tema (master UIS).
+      required:
+      - id
+      - nazov
+      - popis
+      - veduci
+      - kapacita
+      - obsadenost
+      - terminPrihlasovania
+      - otvorena
+      properties:
+        id:
+          type: string
+          format: uuid
+        nazov:
+          type: string
+        popis:
+          type: string
+        veduci:
+          type: string
+        kapacita:
+          type: integer
+          minimum: 1
+        obsadenost:
+          type: integer
+          minimum: 0
+        terminPrihlasovania:
+          type: string
+          format: date-time
+        otvorena:
+          type: boolean
+          description: Termín prihlasovania neuplynul (BR-013).
+    MojaTema:
+      type: object
+      required:
+      - tema
+      properties:
+        tema:
+          oneOf:
+          - $ref: '#/components/schemas/Tema'
+          - type: 'null'
+          description: Téma, na ktorú je študent prihlásený; null ak nie je (BR-011).
+    VolbaTemy:
+      type: object
+      additionalProperties: false
+      required:
+      - temaId
+      properties:
+        temaId:
+          type: string
+          format: uuid
+  responses:
+    Neprihlaseny:
+      description: Chýba alebo je neplatné prihlásenie (QR-007).
+      content: &id001
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BezOpravnenia:
+      description: Prihlásený používateľ nemá na operáciu rolu (QR-007).
+      content: *id001
+    Nenajdeny:
+      description: Záznam neexistuje alebo ho používateľ nesmie vidieť.
+      content: *id001
+    Konflikt:
+      description: Operácia odporuje pravidlu alebo aktuálnemu stavu; nič sa nezmenilo.
+      content: *id001
+    NeplatneUdaje:
+      description: Chýbajúce alebo neplatné údaje; nič sa nezmenilo.
+      content: *id001
+    Nedostupne:
+      description: UIS alebo Workzone nie je dostupný; nič sa nezmenilo (QR-009, ADR-005).
+      content: *id001

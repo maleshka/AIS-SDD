@@ -1,4 +1,4 @@
-# Otvorené otázky a rozhodnutia – R-002 Ticket
+# Otvorené otázky a rozhodnutia – R-002 Ticket a specification 0.4.0 (R-001, R-003, R-004, R-005)
 
 Specification baseline: 0.3.0 (approved) · Architecture baseline: B-01
 
@@ -32,3 +32,25 @@ Stav súborov (`draft` → `approved`) a ADR (`Proposed` → `Accepted`) mení �
 | Q-20 | Doba uchovávania ticketov | **Do konca štúdia študenta**, potom sa ticket vymaže | Anna-Mariia Malesh, 2026-11-22 | QR-006 (nové, spec 0.3.0) |
 
 Všetky otázky sú uzavreté.
+
+## Specification 0.4.0 – R-001 Správy, R-003 Témy, R-004 Odovzdanie zadaní, R-005 Rezervácia miestnosti
+
+### Rozhodnuté
+
+| ID | Otázka | Rozhodnutie | Rozhodol/a, dátum | Zapísané v |
+|---|---|---|---|---|
+| Q-21 | Pre ktoré funkcie urobiť plné SDD | **R-001, R-003, R-004, R-005**; notifikácie (D-003, D-009) ostávajú iba v prototype | Anna-Mariia Malesh, 2026-12-07 | manifest (0.4.0), requirements |
+| Q-22 | Ako riešiť zápisové rozhranie UIS a Workzone, ktoré model neopisuje (MF-06) | **Adaptér + testovacia náhrada**; produkčný adaptér po overení rozhraní | Anna-Mariia Malesh, 2026-12-07 | ADR-005 |
+| Q-23 | Biznis pravidlá nových funkcií | **Podľa prototypu** (demo_ui/index.html) ako návrh: BR-008 až BR-023 | Anna-Mariia Malesh, 2026-12-07 | business-rules (0.4.0) |
+
+### Na potvrdenie pri schválení 0.4.0 (návrh AI)
+
+| ID | Otázka | Návrh AI | Zapísané v |
+|---|---|---|---|
+| Q-24 | Kto poskytuje AS-ManazmentSprav, AS-Temy, AS-OdovzdanieZadani, AS-RezervaciaMiestnosti (MF-04, MF-05) | **Mobilná brána** cez AIF-APIBrany; moduly v Moje štúdium sú klienti (analógia ADR-001) | ADR-005, components, service-realization |
+| Q-25 | Môže v konverzácii písať aj vyučujúci | **Áno** – Účastník komunikácie je študent aj Pedagogický zbor (Service realization viewpoint); vyučujúci píše iba študentovi | BR-009, SC-001-03 |
+| Q-26 | Správanie pri nedostupnom UIS / Workzone | **503**, nič sa nezmení, brána automaticky neopakuje; klient môže zopakovať | QR-009, ADR-005 |
+| Q-27 | Opakované odoslanie a súbeh pri zápise do UIS / Workzone | **Idempotency-Key** pri správe, odovzdaní a rezervácii; deduplikáciu a atomickú kontrolu kapacity a obsadenosti robí master pri zápise; pri súbehu platí prvý zápis | ADR-005, BR-012, BR-022 |
+| Q-28 | Prenos súboru pri odovzdaní | **JSON s obsahom v base64** (profil REST / HTTPS + JSON, bez novej závislosti) | API-Odovzdanie |
+| Q-29 | Uchovávanie a audit správ, tém, odovzdaní a rezervácií | **Riadi sa pravidlami UIS a Workzone** (master); brána dáta neukladá a nezapisuje ich obsah do logu | QR-008 |
+

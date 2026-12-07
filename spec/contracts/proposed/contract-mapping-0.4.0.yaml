@@ -1,0 +1,368 @@
+# Mapping proposed contractov 0.4.0 na IDs špecifikácie (DESIGN_CONTRACT, AGENTS.md kap. 8 bod 5).
+# Generované z x-sdd v contractoch 2026-12-07. Stav proposed – schvaľuje človek.
+
+contracts:
+- id: API-Spravy
+  file: spec/contracts/proposed/api-spravy.openapi.yaml
+  version: 0.1.0
+  status: proposed
+  specification_version: 0.4.0
+  architecture_baseline: B-01
+  interface: AIF-APIBrany
+  provided_by_component: AC-MobilnaBrana
+  consumer_component: AC-ManazmentSprav
+  interaction: INT-004
+  communication_style: synchronous REST / HTTPS + JSON
+  decisions:
+  - ADR-002
+  - ADR-005
+  requirement: R-001
+  application_service: AS-ManazmentSprav
+  business_service: BS-PosielanieSprav
+  data_objects:
+  - DO-Sprava
+  quality_requirements:
+  - QR-007
+  - QR-008
+  - QR-009
+  operations:
+  - operation_id: zoznamKonverzacii
+    http: GET /api/v1/konverzacie
+    business_process: BP-VymenaSprav
+    roles:
+    - ROLE-UcastnikKomunikacie
+    rules:
+    - BR-010
+    scenarios:
+    - SC-001-07
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 503
+  - operation_id: spravyKonverzacie
+    http: GET /api/v1/konverzacie/{ucastnikId}/spravy
+    business_process: BP-VymenaSprav
+    roles:
+    - ROLE-UcastnikKomunikacie
+    rules:
+    - BR-009
+    - BR-010
+    scenarios:
+    - SC-001-01
+    - SC-001-03
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 404
+    - 503
+  - operation_id: poslatSpravu
+    http: POST /api/v1/konverzacie/{ucastnikId}/spravy
+    business_process: BP-VymenaSprav
+    roles:
+    - ROLE-UcastnikKomunikacie
+    rules:
+    - BR-008
+    - BR-009
+    scenarios:
+    - SC-001-01
+    - SC-001-02
+    - SC-001-03
+    - SC-001-04
+    - SC-001-05
+    - SC-001-06
+    status_codes:
+    - 201
+    - 401
+    - 403
+    - 404
+    - 409
+    - 422
+    - 503
+- id: API-Temy
+  file: spec/contracts/proposed/api-temy.openapi.yaml
+  version: 0.1.0
+  status: proposed
+  specification_version: 0.4.0
+  architecture_baseline: B-01
+  interface: AIF-APIBrany
+  provided_by_component: AC-MobilnaBrana
+  consumer_component: AC-ManazmentPrihlasovaniaNaTemy
+  interaction: INT-005
+  communication_style: synchronous REST / HTTPS + JSON
+  decisions:
+  - ADR-002
+  - ADR-005
+  requirement: R-003
+  application_service: AS-Temy
+  business_service: BS-PrihlasovanieNaTemy
+  data_objects:
+  - DO-Tema
+  quality_requirements:
+  - QR-007
+  - QR-008
+  - QR-009
+  operations:
+  - operation_id: zoznamTem
+    http: GET /api/v1/temy
+    business_process: BP-PrihlasenieNaTemu
+    roles:
+    - ROLE-RiesitelZadania
+    rules:
+    - BR-012
+    - BR-013
+    scenarios:
+    - SC-003-01
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 503
+  - operation_id: mojaTema
+    http: GET /api/v1/temy/moja
+    business_process: BP-PrihlasenieNaTemu
+    roles:
+    - ROLE-RiesitelZadania
+    rules:
+    - BR-011
+    scenarios:
+    - SC-003-01
+    - SC-003-05
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 503
+  - operation_id: zvolitTemu
+    http: PUT /api/v1/temy/moja
+    business_process: BP-PrihlasenieNaTemu
+    roles:
+    - ROLE-RiesitelZadania
+    rules:
+    - BR-011
+    - BR-012
+    - BR-013
+    scenarios:
+    - SC-003-01
+    - SC-003-02
+    - SC-003-03
+    - SC-003-04
+    - SC-003-06
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 404
+    - 409
+    - 422
+    - 503
+  - operation_id: odhlasitTemu
+    http: DELETE /api/v1/temy/moja
+    business_process: BP-PrihlasenieNaTemu
+    roles:
+    - ROLE-RiesitelZadania
+    rules:
+    - BR-013
+    scenarios:
+    - SC-003-05
+    status_codes:
+    - 204
+    - 401
+    - 403
+    - 404
+    - 409
+    - 503
+- id: API-Odovzdanie
+  file: spec/contracts/proposed/api-odovzdanie.openapi.yaml
+  version: 0.1.0
+  status: proposed
+  specification_version: 0.4.0
+  architecture_baseline: B-01
+  interface: AIF-APIBrany
+  provided_by_component: AC-MobilnaBrana
+  consumer_component: AC-ManazmentOdovzdaniaZadani
+  interaction: INT-006
+  communication_style: synchronous REST / HTTPS + JSON
+  decisions:
+  - ADR-002
+  - ADR-005
+  requirement: R-004
+  application_service: AS-OdovzdanieZadani
+  business_service: BS-OdovzdanieZadani
+  data_objects:
+  - DO-OdovzdanySubor
+  - DO-ZaznamOOdovzdani
+  - DO-Priloha
+  quality_requirements:
+  - QR-007
+  - QR-008
+  - QR-009
+  operations:
+  - operation_id: zoznamMiestOdovzdania
+    http: GET /api/v1/miesta-odovzdania
+    business_process: BP-OdovzdanieZadania
+    roles:
+    - ROLE-RiesitelZadania
+    rules:
+    - BR-014
+    - BR-018
+    scenarios:
+    - SC-004-01
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 503
+  - operation_id: detailMiestaOdovzdania
+    http: GET /api/v1/miesta-odovzdania/{miestoId}
+    business_process: BP-OdovzdanieZadania
+    roles:
+    - ROLE-RiesitelZadania
+    rules:
+    - BR-016
+    - BR-018
+    scenarios:
+    - SC-004-05
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 404
+    - 503
+  - operation_id: odovzdatZadanie
+    http: POST /api/v1/miesta-odovzdania/{miestoId}/odovzdania
+    business_process: BP-OdovzdanieZadania
+    roles:
+    - ROLE-RiesitelZadania
+    rules:
+    - BR-014
+    - BR-015
+    - BR-016
+    - BR-017
+    scenarios:
+    - SC-004-01
+    - SC-004-02
+    - SC-004-03
+    - SC-004-04
+    - SC-004-05
+    - SC-004-06
+    - SC-004-07
+    status_codes:
+    - 201
+    - 401
+    - 403
+    - 404
+    - 409
+    - 422
+    - 503
+- id: API-Rezervacie
+  file: spec/contracts/proposed/api-rezervacie.openapi.yaml
+  version: 0.1.0
+  status: proposed
+  specification_version: 0.4.0
+  architecture_baseline: B-01
+  interface: AIF-APIBrany
+  provided_by_component: AC-MobilnaBrana
+  consumer_component: AC-ManazmentRezervacii
+  interaction: INT-007
+  communication_style: synchronous REST / HTTPS + JSON
+  decisions:
+  - ADR-002
+  - ADR-005
+  requirement: R-005
+  application_service: AS-RezervaciaMiestnosti
+  business_service: BS-RezervovanieMiestnosti
+  data_objects:
+  - DO-RezervaciaMiestnosti
+  quality_requirements:
+  - QR-007
+  - QR-008
+  - QR-009
+  operations:
+  - operation_id: zoznamMiestnosti
+    http: GET /api/v1/miestnosti
+    business_process: BP-RezervaciaMiestnosti
+    roles:
+    - ROLE-Ziadatel
+    rules:
+    - BR-021
+    scenarios:
+    - SC-005-01
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 503
+  - operation_id: obsadenostMiestnosti
+    http: GET /api/v1/miestnosti/{miestnostId}/obsadenost
+    business_process: BP-RezervaciaMiestnosti
+    roles:
+    - ROLE-Ziadatel
+    rules:
+    - BR-022
+    scenarios:
+    - SC-005-02
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 404
+    - 422
+    - 503
+  - operation_id: mojeRezervacie
+    http: GET /api/v1/rezervacie
+    business_process: BP-RezervaciaMiestnosti
+    roles:
+    - ROLE-Ziadatel
+    rules:
+    - BR-023
+    scenarios:
+    - SC-005-01
+    - SC-005-06
+    status_codes:
+    - 200
+    - 401
+    - 403
+    - 503
+  - operation_id: rezervovatMiestnost
+    http: POST /api/v1/rezervacie
+    business_process: BP-RezervaciaMiestnosti
+    roles:
+    - ROLE-Ziadatel
+    rules:
+    - BR-019
+    - BR-020
+    - BR-021
+    - BR-022
+    scenarios:
+    - SC-005-01
+    - SC-005-02
+    - SC-005-03
+    - SC-005-04
+    - SC-005-05
+    - SC-005-08
+    status_codes:
+    - 201
+    - 401
+    - 403
+    - 404
+    - 409
+    - 422
+    - 503
+  - operation_id: zrusitRezervaciu
+    http: DELETE /api/v1/rezervacie/{rezervaciaId}
+    business_process: BP-RezervaciaMiestnosti
+    roles:
+    - ROLE-Ziadatel
+    rules:
+    - BR-023
+    scenarios:
+    - SC-005-06
+    - SC-005-07
+    status_codes:
+    - 204
+    - 401
+    - 403
+    - 404
+    - 503
