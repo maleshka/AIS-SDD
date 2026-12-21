@@ -33,7 +33,7 @@ authoritative:
   technology_context: "spec/technology/technology-context.yaml"
   deployment: "spec/technology/deployment.yaml"
   contract_design_profile: "spec/policies/contract-design-profile.yaml"
-  versioning_policy: "spec/policies/versioning.md"   # approved, Anna-Mariia Malesh, 2026-12-21
+  versioning_policy: "spec/policies/versioning.md"   # approved: dohodnuté v tíme 2026-11-30, zapísané 2026-12-21 (Anna-Mariia Malesh)
   stories: "spec/stories/"
   scenarios: "spec/stories/features/"
   decisions: "spec/architecture/decisions/"

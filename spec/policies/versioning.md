@@ -1,6 +1,6 @@
 # Pravidlá verziovania (G0 Framework ready)
 
-Stav: **approved** – schválila Anna-Mariia Malesh (Solution Architect), 2026-12-21.
+Stav: **approved** – dohodnuté v tíme 2026-11-30, schválenie zapísané 2026-12-21 (Anna-Mariia Malesh, Solution Architect).
 
 ## Čo má verziu
 
