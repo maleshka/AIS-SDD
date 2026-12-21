@@ -36,7 +36,8 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main, tag spec-v0.4.0 (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
       - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"
@@ -56,7 +57,8 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main, tag spec-v0.4.0 (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
       - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"
@@ -76,7 +78,8 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main, tag spec-v0.4.0 (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
       - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"
@@ -96,7 +99,8 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main, tag spec-v0.4.0 (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
       - "poskytovateľ služby a integrácia s UIS / Workzone (Q-24, ADR-005)"

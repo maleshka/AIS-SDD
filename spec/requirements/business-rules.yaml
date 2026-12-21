@@ -125,7 +125,7 @@ business_rules:
     title: Konverzáciu vidia iba jej účastníci
     type: authorization rule
     statement: Správy konverzácie vidí iba študent a vyučujúci, medzi ktorými konverzácia prebieha.
-    owner: ACT-ZamestnanecSO
+    owner: ACT-ZamestnanecSO   # podľa pravidla Q-18: prístup a súkromie → študijné oddelenie
     source: C-001 (GDPR), analógia BR-003
     requirements:
     - R-001
@@ -229,7 +229,7 @@ business_rules:
     title: Odovzdania vidí iba ich autor
     type: authorization rule
     statement: Študent vidí iba svoje odovzdania; odovzdania iných študentov sa mu nesprístupnia.
-    owner: ACT-ZamestnanecSO
+    owner: ACT-ZamestnanecSO   # podľa pravidla Q-18: prístup a súkromie → študijné oddelenie
     source: C-001 (GDPR), analógia BR-003
     requirements:
     - R-004

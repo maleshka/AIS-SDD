@@ -67,7 +67,7 @@ quality_requirements:
 
       '
     measure: Požiadavka bez platného prihlásenia alebo s nesprávnou rolou je odmietnutá a nič nezmení.
-    owner: ACT-ZamestnanecSO
+    owner: ACT-ZamestnanecSO   # podľa pravidla Q-18: prístup a súkromie → študijné oddelenie
     source: Q-10a, Q-10b, C-001
     requirements:
     - R-001
@@ -83,7 +83,7 @@ quality_requirements:
 
       '
     measure: Brána nemá pre tieto dáta vlastné úložisko; log neobsahuje text správy ani obsah súboru.
-    owner: ACT-ZamestnanecSO
+    owner: ACT-ZamestnanecSO   # podľa pravidla Q-18: prístup a súkromie → študijné oddelenie
     source: C-001, Information structure viewpoint, ADR-005
     requirements:
     - R-001
