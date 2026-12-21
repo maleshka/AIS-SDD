@@ -37,10 +37,10 @@ V tomto režime sa nemenila specification, contract, code, tests ani rozhodnutia
 | 23 | Notifikácie o správach a rezerváciách (D-003, D-009) | **not applicable** | Q-21: mimo SDD, iba prototyp v demo_ui |
 | 24 | Deployable Artifact | **not applicable** | deployment.yaml: `deployable_artifact_required: false` (bez zmeny) |
 | 25 | Regresia R-002 Ticket | **PASS** | pôvodné testy API-Tickets prešli v rovnakom behu (70 passed) |
-| 26 | Jeden konzistentný pull request | **FAIL** | PR pre vetvu `sdd/0.4.0-studijne-ukony` zatiaľ neexistuje; approval.yaml `approvals_0_4_0[*].approved_in_pull_request: null` |
+| 26 | Jeden konzistentný pull request | **not applicable** | 7. 12.: FAIL (PR neexistoval). Rozhodnutie Anna-Mariia Malesh, 2026-12-21: projekt sa odovzdáva ako zip z `main`, preto sa vetva `sdd/0.4.0-studijne-ukony` zlúčila priamo do `main` bez PR. Specification, contracty, kód, testy a reporty sú v jednom zlúčení s tagom `spec-v0.4.0` |
 
-**Súhrn:** 21× PASS · 1× FAIL · 1× UNKNOWN · 3× not applicable.
-Funkčná zmena je overená (kontroly 1–16 a 25). FAIL sa týka iba chýbajúceho PR, nie správania kódu. UNKNOWN je
+**Súhrn:** 21× PASS · 0× FAIL · 1× UNKNOWN · 4× not applicable (stav po doplnení 2026-12-21; 7. 12. bolo 1× FAIL pri kontrole 26).
+Funkčná zmena je overená (kontroly 1–16 a 25). UNKNOWN je
 predpoklad o skutočných systémoch UIS a Workzone, ktorý ADR-005 výslovne ponecháva na analýzu rozhraní.
 
 ## Testy
@@ -63,9 +63,8 @@ UIS a Workzone. Nie je candidate code ani dôkazom v tejto kontrole. Overená bo
 2026-12-07: odoslanie správy a odpoveď vyučujúceho, prihlásenie na tému, BR-012, odovzdanie, BR-015, rezervácia,
 BR-021, zrušenie rezervácie.
 
-## Čo treba urobiť pre uzavretie (Gate 7)
+## Gate 7
 
-1. Otvoriť PR z vetvy `sdd/0.4.0-studijne-ukony` do `main` a doplniť jeho číslo do approval.yaml (kontrola 26).
-2. Po review zlúčiť a označiť nový baseline tagom na `main`.
-3. Kontrola 21 ostáva UNKNOWN, kým sa neoverí zápisové rozhranie UIS a Workzone. Nie je blokujúca pre tento výrez
-   (ADR-005), ale je to otvorený predpoklad pre produkčné nasadenie.
+Doplnené 2026-12-21: vetva `sdd/0.4.0-studijne-ukony` je zlúčená do `main` a baseline je označený tagom `spec-v0.4.0`
+(rozhodnutie Anna-Mariia Malesh). Kontrola 21 ostáva UNKNOWN: správanie skutočných systémov UIS a Workzone pri zápise
+nie je súčasťou výrezu, v riešení ich nahrádza testovacia náhrada (ADR-005).

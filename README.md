@@ -21,7 +21,7 @@ API-Odovzdanie, API-Rezervacie 0.1.0 – approved**.
 | 4 Správanie, pravidlá, scenáre | approved (Q-03…Q-08, Q-11, Q-19, Q-23…Q-29), 39 scenárov, BR-001…BR-023 | business-rules.yaml, lifecycles.yaml, stories/ |
 | 5 Technológia a deployment | approved | technology/*.yaml, ADR-004 |
 | 6 Contract | **approved** API-Tickets, API-Spravy, API-Temy, API-Odovzdanie, API-Rezervacie 0.1.0 | contracts/approved/, approval.yaml |
-| 7 Implementácia a overenie | candidate code + 70 testov PASS; VERIFY 0.4.0 (7. 12.): 21 PASS, 1 FAIL (chýba PR), 1 UNKNOWN (MF-06), 3 not applicable | src/, tests/, reports/ |
+| 7 Implementácia a overenie | candidate code + 70 testov PASS; VERIFY 0.4.0: 21 PASS, 0 FAIL, 1 UNKNOWN (MF-06), 4 not applicable · tag spec-v0.4.0 | src/, tests/, reports/ |
 
 
 ## Priebeh (reporty)
