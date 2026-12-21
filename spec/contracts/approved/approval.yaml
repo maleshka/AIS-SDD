@@ -36,7 +36,7 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh)
     baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
@@ -57,7 +57,7 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh)
     baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
@@ -78,7 +78,7 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh)
     baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"
@@ -99,7 +99,7 @@ approvals_0_4_0:
     approved_by: "Anna-Mariia Malesh"
     approved_by_role: "Solution Architect"
     approved_on: "2026-12-07"
-    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh, 2026-12-21)
+    approved_in_pull_request: null   # bez PR: vetva sdd/0.4.0-studijne-ukony zlúčená priamo do main (rozhodla Anna-Mariia Malesh)
     baseline: "spec-v0.4.0 (commit ef4bb4d)"
     reviewed_items:
       - "business význam operácií a pravidlá BR-008…BR-023 (Q-23)"

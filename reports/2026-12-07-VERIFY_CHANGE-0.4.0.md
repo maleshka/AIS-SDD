@@ -37,9 +37,9 @@ V tomto režime sa nemenila specification, contract, code, tests ani rozhodnutia
 | 23 | Notifikácie o správach a rezerváciách (D-003, D-009) | **not applicable** | Q-21: mimo SDD, iba prototyp v demo_ui |
 | 24 | Deployable Artifact | **not applicable** | deployment.yaml: `deployable_artifact_required: false` (bez zmeny) |
 | 25 | Regresia R-002 Ticket | **PASS** | pôvodné testy API-Tickets prešli v rovnakom behu (70 passed) |
-| 26 | Jeden konzistentný pull request | **not applicable** | 7. 12.: FAIL (PR neexistoval). Rozhodnutie Anna-Mariia Malesh, 2026-12-21: projekt sa odovzdáva ako zip z `main`, preto sa vetva `sdd/0.4.0-studijne-ukony` zlúčila priamo do `main` bez PR. Specification, contracty, kód, testy a reporty sú v jednom zlúčení s tagom `spec-v0.4.0` |
+| 26 | Jeden konzistentný pull request | **not applicable** | 7. 12.: FAIL (PR neexistoval). Rozhodnutie Anna-Mariia Malesh: projekt sa odovzdáva ako zip z `main`, preto sa vetva `sdd/0.4.0-studijne-ukony` zlúčila priamo do `main` bez PR. Specification, contracty, kód, testy a reporty sú v jednom zlúčení s tagom `spec-v0.4.0` |
 
-**Súhrn:** 21× PASS · 0× FAIL · 1× UNKNOWN · 4× not applicable (stav po doplnení 2026-12-21; 7. 12. bolo 1× FAIL pri kontrole 26).
+**Súhrn:** 21× PASS · 0× FAIL · 1× UNKNOWN · 4× not applicable (stav po doplnení; 7. 12. bolo 1× FAIL pri kontrole 26).
 Funkčná zmena je overená (kontroly 1–16 a 25). UNKNOWN je
 predpoklad o skutočných systémoch UIS a Workzone, ktorý ADR-005 výslovne ponecháva na analýzu rozhraní.
 
@@ -65,6 +65,6 @@ BR-021, zrušenie rezervácie.
 
 ## Gate 7
 
-Doplnené 2026-12-21: vetva `sdd/0.4.0-studijne-ukony` je zlúčená do `main` a baseline je označený tagom `spec-v0.4.0`
+Doplnenie: vetva `sdd/0.4.0-studijne-ukony` je zlúčená do `main` a baseline je označený tagom `spec-v0.4.0`
 (rozhodnutie Anna-Mariia Malesh). Kontrola 21 ostáva UNKNOWN: správanie skutočných systémov UIS a Workzone pri zápise
 nie je súčasťou výrezu, v riešení ich nahrádza testovacia náhrada (ADR-005).

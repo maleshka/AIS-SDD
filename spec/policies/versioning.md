@@ -45,4 +45,4 @@ Kým je contract vo verzii 0.x, MINOR môže obsahovať aj breaking zmenu, ale r
 | Verzia | Výnimka | Rozhodnutie |
 |---|---|---|
 | 0.2.1 – 0.3.0 | vetva `verify/R-002` namiesto `change/<Change ID>`; zlúčené cez PR #1 | pred schválením týchto pravidiel |
-| 0.4.0 | vetva `sdd/0.4.0-studijne-ukony` zlúčená do `main` **bez pull requestu**, baseline je tag `spec-v0.4.0` (commit ef4bb4d); projekt sa odovzdáva ako zip z `main` | Anna-Mariia Malesh, 2026-12-21 |
+| 0.4.0 | vetva `sdd/0.4.0-studijne-ukony` zlúčená do `main` **bez pull requestu**, baseline je tag `spec-v0.4.0` (commit ef4bb4d); projekt sa odovzdáva ako zip z `main` | Anna-Mariia Malesh |
